@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ArrowUpRight, CheckCircle2, XCircle } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Clock3, CloudOff, XCircle } from 'lucide-react';
 import type { GateScanResult } from '../types/scanner';
 import { cleanTicketName } from '../lib/formatTicketName';
 
@@ -11,6 +11,8 @@ interface ScanResultOverlayProps {
 export function ScanResultOverlay({ result, onDismiss }: ScanResultOverlayProps) {
   const isApprovedIn = result?.outcome === 'approved_in';
   const isApprovedOut = result?.outcome === 'approved_out';
+  const isQueued = result?.outcome === 'queued';
+  const isUnverified = result?.outcome === 'unverified';
   const isApproved = isApprovedIn || isApprovedOut;
 
   // Auto-reset 1.5 detik untuk scan berhasil (sesuai keputusan desain)
@@ -28,12 +30,16 @@ export function ScanResultOverlay({ result, onDismiss }: ScanResultOverlayProps)
     ? 'bg-status-success'
     : isApprovedOut
       ? 'bg-status-warning'
+      : isQueued || isUnverified
+        ? 'bg-status-warning'
       : 'bg-status-danger';
 
   const Icon = isApprovedIn
     ? CheckCircle2
     : isApprovedOut
       ? ArrowUpRight
+      : isQueued || isUnverified
+        ? isQueued ? Clock3 : CloudOff
       : XCircle;
 
   return (

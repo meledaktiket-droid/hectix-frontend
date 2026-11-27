@@ -91,8 +91,8 @@ export function WristbandListPage() {
             {listTab === 'physical' && physicalStats && (
               <p className="text-xs font-medium text-slate-500">
                 Di dalam: <span className="font-bold text-hectix-navy">{physicalStats.inside}</span>
-                {' Â· '}Sudah keluar: <span className="font-bold text-hectix-navy">{physicalStats.exited}</span>
-                {' Â· '}Tiket fisik dibuat: <span className="font-bold text-hectix-navy">{physicalStats.totalTickets}</span>
+                {' · '}Sudah keluar: <span className="font-bold text-hectix-navy">{physicalStats.exited}</span>
+                {' · '}Tiket fisik dibuat: <span className="font-bold text-hectix-navy">{physicalStats.totalTickets}</span>
               </p>
             )}
           </div>

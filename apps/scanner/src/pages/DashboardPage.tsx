@@ -86,7 +86,7 @@ export function DashboardPage() {
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">
                 {activeSession
-                  ? `${cleanTicketName(activeSession.name)} Â· ${activeSession.allowReentry ? 'Re-entry' : 'Sekali Masuk'}`
+                  ? `${cleanTicketName(activeSession.name)} · ${activeSession.allowReentry ? 'Re-entry' : 'Sekali Masuk'}`
                   : 'Memuat sesi aktif...'}
               </p>
             </div>

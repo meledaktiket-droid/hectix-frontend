@@ -13,6 +13,7 @@ export interface ScannerContextValue {
   staffRole: StaffRole;
   isAuthLoading: boolean;
   isEventsLoading: boolean;
+  isEventsError: boolean;
   isOnline: boolean;
   events: ScannerEvent[];
   sessions: ScannerSession[];
@@ -23,6 +24,7 @@ export interface ScannerContextValue {
   isSessionModalOpen: boolean;
   isModeModalOpen: boolean;
   setActiveEventById: (id: string) => void;
+  refetchEvents: () => void;
   setActiveSessionById: (id: string) => void;
   setOperationalMode: (mode: OperationalMode) => void;
   setActiveTab: (tab: AppTab) => void;

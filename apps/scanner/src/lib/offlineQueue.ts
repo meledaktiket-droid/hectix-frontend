@@ -1,3 +1,5 @@
+import type { GateScanResult } from '../types/scanner';
+
 export interface QueuedGateScan {
   id: string;
   action: 'in' | 'out';
@@ -5,6 +7,9 @@ export interface QueuedGateScan {
   eventId: string;
   sessionId: string;
   queuedAt: string;
+  status?: 'pending' | 'accepted' | 'rejected';
+  displayCode?: string;
+  result?: Pick<GateScanResult, 'outcome' | 'title' | 'message' | 'timestamp'>;
 }
 
 const DB_NAME = 'hectix_scanner_offline';
@@ -44,6 +49,7 @@ export async function enqueueOfflineScan(
     ...scan,
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     queuedAt: new Date().toISOString(),
+    status: 'pending',
   };
 
   const db = await openQueueDb();
@@ -71,11 +77,11 @@ export async function listOfflineScans(): Promise<QueuedGateScan[]> {
   return items.sort((a, b) => a.queuedAt.localeCompare(b.queuedAt));
 }
 
-export async function removeOfflineScan(id: string): Promise<void> {
+async function saveOfflineScan(item: QueuedGateScan): Promise<void> {
   const db = await openQueueDb();
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction(STORE_NAME, 'readwrite');
-    tx.objectStore(STORE_NAME).delete(id);
+    tx.objectStore(STORE_NAME).put(item);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
@@ -83,23 +89,80 @@ export async function removeOfflineScan(id: string): Promise<void> {
   notifyQueueChange();
 }
 
+export async function clearOfflineScanResults(): Promise<void> {
+  const db = await openQueueDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    const store = tx.objectStore(STORE_NAME);
+    const req = store.getAll();
+    req.onsuccess = () => {
+      for (const item of req.result as QueuedGateScan[]) {
+        if (item.status === 'accepted' || item.status === 'rejected') {
+          store.delete(item.id);
+        }
+      }
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  db.close();
+  notifyQueueChange();
+}
+
+function maskCode(code: string): string {
+  return code.length > 4 ? `••••${code.slice(-4)}` : '••••';
+}
+
 export async function flushOfflineQueue(
-  syncFn: (item: QueuedGateScan) => Promise<void>
-): Promise<{ synced: number; remaining: number }> {
+  syncFn: (item: QueuedGateScan) => Promise<GateScanResult>
+): Promise<{
+  synced: number;
+  rejected: number;
+  remaining: number;
+  blocked: boolean;
+  blockedMessage: string | null;
+}> {
   const items = await listOfflineScans();
   let synced = 0;
+  let rejected = 0;
+  let blocked = false;
+  let blockedMessage: string | null = null;
 
   for (const item of items) {
+    if (item.status === 'accepted' || item.status === 'rejected') continue;
+
     try {
-      await syncFn(item);
-      await removeOfflineScan(item.id);
-      synced += 1;
+      const result = await syncFn(item);
+      if (result.outcome === 'unverified' || result.outcome === 'queued') {
+        blocked = true;
+        blockedMessage = result.message;
+        break;
+      }
+
+      const accepted = result.outcome === 'approved_in' || result.outcome === 'approved_out';
+      await saveOfflineScan({
+        ...item,
+        code: '',
+        displayCode: maskCode(item.code),
+        status: accepted ? 'accepted' : 'rejected',
+        result: {
+          outcome: result.outcome,
+          title: result.title,
+          message: result.message,
+          timestamp: result.timestamp,
+        },
+      });
+      if (accepted) synced += 1;
+      else rejected += 1;
     } catch {
-      // Stop on network failure and retry next online event
+      blocked = true;
+      blockedMessage = 'Sinkronisasi terhenti. Scan tetap tersimpan di perangkat.';
       break;
     }
   }
 
-  const remaining = (await listOfflineScans()).length;
-  return { synced, remaining };
+  const remaining = (await listOfflineScans()).filter(
+    (item) => item.status !== 'accepted' && item.status !== 'rejected'
+  ).length;
+  return { synced, rejected, remaining, blocked, blockedMessage };
 }

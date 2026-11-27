@@ -25,6 +25,7 @@ export function BottomNav() {
               key={id}
               type="button"
               onClick={() => setActiveTab(id)}
+              aria-current={isActive ? 'page' : undefined}
               className={`flex min-h-14 flex-col items-center justify-center gap-1 py-1.5 text-[11px] font-medium transition ${
                 isActive
                   ? 'text-hectix-navy font-semibold'

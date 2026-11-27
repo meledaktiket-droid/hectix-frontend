@@ -17,8 +17,16 @@ import { SettingsPage } from './pages/SettingsPage';
 import { WristbandListPage } from './pages/WristbandListPage';
 
 function ScannerShell() {
-  const { user, isAuthLoading, isEventsLoading, activeEvent, activeTab, operationalMode } =
-    useScanner();
+  const {
+    user,
+    isAuthLoading,
+    isEventsLoading,
+    isEventsError,
+    activeEvent,
+    activeTab,
+    operationalMode,
+    refetchEvents,
+  } = useScanner();
 
   if (isAuthLoading) {
     return (
@@ -39,7 +47,29 @@ function ScannerShell() {
     return <LoginPage />;
   }
 
-  if (!isEventsLoading && !activeEvent) {
+  if (isEventsError && !activeEvent) {
+    return (
+      <div className="mx-auto flex min-h-dvh w-full flex-col bg-slate-50 md:max-w-lg md:border-x md:border-border-subtle">
+        <main className="flex flex-1 flex-col items-center justify-center p-6 text-center">
+          <h1 className="font-heading text-lg font-bold text-slate-900">
+            Acara Gagal Dimuat
+          </h1>
+          <p role="alert" className="mt-1.5 max-w-xs text-xs leading-relaxed text-slate-500">
+            Periksa koneksi internet, lalu coba muat acara kembali.
+          </p>
+          <button
+            type="button"
+            onClick={refetchEvents}
+            className="mt-6 min-h-11 rounded-xl bg-hectix-navy px-5 text-xs font-semibold text-white"
+          >
+            Coba Lagi
+          </button>
+        </main>
+      </div>
+    );
+  }
+
+  if (!isEventsLoading && !isEventsError && !activeEvent) {
     return (
       <div className="mx-auto flex min-h-dvh w-full flex-col bg-slate-50 md:max-w-lg md:border-x md:border-border-subtle">
         <main className="flex flex-1 flex-col items-center justify-center p-6 text-center">
@@ -48,9 +78,9 @@ function ScannerShell() {
             alt="Hectix"
             className="mb-4 h-12 w-12 rounded-xl object-contain"
           />
-          <h2 className="font-heading text-lg font-bold text-slate-900">
+          <h1 className="font-heading text-lg font-bold text-slate-900">
             Akses Scanner Tidak Tersedia
-          </h2>
+          </h1>
           <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-slate-500">
             Akun Anda (<strong>{user.email}</strong>) belum terdaftar sebagai petugas atau
             volunteer di acara mana pun. Silakan logout dan masuk dengan akun petugas, atau

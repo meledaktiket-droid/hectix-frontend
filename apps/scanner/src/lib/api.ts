@@ -10,8 +10,8 @@ import type {
   ScannerUser,
   StaffRole,
 } from '../types/scanner';
-import { mapGateError } from './scannerErrors';
-import { mapPhysicalTicketRow, type RawPhysicalTicket } from './ticketMapper';
+import { mapGateError } from './scannerErrors.ts';
+import { mapPhysicalTicketRow, type RawPhysicalTicket } from './ticketMapper.ts';
 
 export class ApiError extends Error {
   status: number;
@@ -224,6 +224,7 @@ export async function gateScan(payload: {
   eventId: string;
   sessionId: string;
   gateLabel?: string;
+  requestId?: string;
 }): Promise<GateScanResult> {
   const code = payload.code.trim();
   const endpoint =
@@ -245,7 +246,7 @@ export async function gateScan(payload: {
     }>(endpoint, {
       method: 'POST',
       body: JSON.stringify({
-        requestId: nextRequestId('gate'),
+        requestId: payload.requestId ?? nextRequestId('gate'),
         code,
         eventId: payload.eventId,
         sessionId: payload.sessionId,
@@ -270,6 +271,28 @@ export async function gateScan(payload: {
       timestamp: nowLabel,
     };
   } catch (err) {
+    if (
+      !(err instanceof ApiError) ||
+      err.status === 401 ||
+      err.status === 403 ||
+      err.status === 408 ||
+      err.status === 429 ||
+      err.status >= 500
+    ) {
+      const message = err instanceof ApiError && err.status === 401
+        ? 'Sesi petugas berakhir. Masuk kembali saat online untuk melanjutkan.'
+        : err instanceof ApiError && err.status === 403
+          ? 'Akses ke acara tidak tersedia. Hubungi organizer sebelum melanjutkan.'
+          : 'Koneksi atau server bermasalah. Coba lagi saat online.';
+      return {
+        outcome: 'unverified',
+        code,
+        title: 'Status Belum Diketahui',
+        message: `${message} Tiket belum dinyatakan valid.`,
+        timestamp: nowLabel,
+      };
+    }
+
     const msg = err instanceof Error ? err.message : 'Scan ditolak oleh server.';
     const mapped = mapGateError(msg);
     return {

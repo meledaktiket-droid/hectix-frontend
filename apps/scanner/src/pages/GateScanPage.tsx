@@ -33,12 +33,11 @@ export function GateScanPage() {
             sessionId: activeSession?.id ?? '',
           });
           playScanWarning();
-          setShiftCount((c) => c + 1);
           setScanResult({
-            outcome: isGateIn ? 'approved_in' : 'approved_out',
+            outcome: 'queued',
             code,
-            title: 'Tersimpan Offline',
-            message: 'Antre di perangkat. Akan disinkronkan otomatis saat online.',
+            title: 'Menunggu Validasi',
+            message: 'Tersimpan di perangkat, tetapi belum dinyatakan valid. Akan diperiksa saat online.',
             timestamp: new Date().toLocaleTimeString('id-ID', {
               hour: '2-digit',
               minute: '2-digit',

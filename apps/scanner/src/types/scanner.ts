@@ -101,6 +101,8 @@ export interface RedeemResult {
 export type GateScanOutcome =
   | 'approved_in'
   | 'approved_out'
+  | 'queued'
+  | 'unverified'
   | 'rejected_duplicate'
   | 'rejected_wrong_session'
   | 'rejected_not_activated'

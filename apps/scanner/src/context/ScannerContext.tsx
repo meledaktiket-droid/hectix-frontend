@@ -96,6 +96,7 @@ export function ScannerProvider({ children }: { children: ReactNode }) {
         staffRole: eventsQuery.data?.role ?? user?.role ?? 'scanner',
         isAuthLoading: sessionQuery.isLoading,
         isEventsLoading: eventsQuery.isLoading,
+        isEventsError: eventsQuery.isError,
         isOnline,
         events,
         sessions,
@@ -106,6 +107,9 @@ export function ScannerProvider({ children }: { children: ReactNode }) {
         isSessionModalOpen,
         isModeModalOpen,
         setActiveEventById,
+        refetchEvents: () => {
+          void eventsQuery.refetch();
+        },
         setActiveSessionById,
         setOperationalMode,
         setActiveTab,
