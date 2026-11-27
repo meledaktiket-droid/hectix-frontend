@@ -27,8 +27,8 @@ export function RedemptionSuccessCard({ result, onDone }: RedemptionSuccessCardP
       </h2>
       <p className="mt-1 text-sm text-emerald-100">
         {result.wristbands.length > 0
-          ? `${result.redeemedCount} gelang diaktifkan untuk `
-          : `${result.redeemedCount} tiket ditukar tanpa gelang untuk `}
+          ? `${result.redeemedCount} tiket fisik diaktifkan untuk `
+          : `${result.redeemedCount} tiket berhasil ditukar tanpa tiket fisik untuk `}
         <span className="font-semibold text-white">{result.buyerName}</span>
       </p>
 
@@ -39,14 +39,14 @@ export function RedemptionSuccessCard({ result, onDone }: RedemptionSuccessCardP
               key={wb}
               className="flex items-center justify-between text-xs font-medium"
             >
-              <span className="text-emerald-100">Gelang Aktif</span>
+              <span className="text-emerald-100">Tiket Fisik Aktif</span>
               <span className="font-mono font-bold text-white">{wb}</span>
             </div>
           ))
         ) : (
           <div className="flex items-center justify-between text-xs font-medium">
             <span className="text-emerald-100">Mode Penukaran</span>
-            <span className="font-semibold text-white">Tanpa Gelang Fisik</span>
+            <span className="font-semibold text-white">Tanpa Tiket Fisik</span>
           </div>
         )}
         <div className="mt-2 border-t border-white/15 pt-2 text-xs text-emerald-100">

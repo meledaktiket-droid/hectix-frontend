@@ -16,9 +16,9 @@ import { MODE_OPTIONS } from '../lib/modes';
 const ACTIVITY_ACTION_LABEL: Record<string, string> = {
   GATE_IN: 'Gate masuk',
   GATE_OUT: 'Gate keluar',
-  REDEEM: 'Penukaran E-Ticket',
+  REDEEM: 'Penukaran e-tiket',
   OTS: 'Aktivasi tiket OTS',
-  REPLACE: 'Penggantian gelang',
+  REPLACE: 'Penggantian tiket fisik',
 };
 
 export function DashboardPage() {

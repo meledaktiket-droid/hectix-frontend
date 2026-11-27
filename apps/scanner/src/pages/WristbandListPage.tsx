@@ -109,7 +109,7 @@ export function WristbandListPage() {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            E-Ticket
+            E-tiket
           </button>
           <button
             type="button"
@@ -190,11 +190,11 @@ export function WristbandListPage() {
         {listTab === 'eticket' ? (
           eticketQuery.isPending ? (
             <div role="status" aria-live="polite" aria-busy="true" className="rounded-2xl border border-border-subtle bg-white p-6 text-center text-sm text-slate-500">
-              Memuat daftar E-Ticket...
+              Memuat daftar e-tiket...
             </div>
           ) : eticketQuery.isError ? (
             <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-sm text-red-800">
-              <p>Daftar E-Ticket gagal dimuat. Periksa koneksi lalu coba lagi.</p>
+              <p>Daftar e-tiket gagal dimuat. Periksa koneksi lalu coba lagi.</p>
               <button type="button" onClick={() => void eticketQuery.refetch()} className="mt-2 font-bold underline">
                 Coba lagi
               </button>
@@ -203,12 +203,12 @@ export function WristbandListPage() {
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
               <TicketX className="h-10 w-10 text-slate-300" />
               <p className="font-heading mt-3 text-sm font-bold text-slate-700">
-                {searchQuery || eticketFilter !== 'all' ? 'Tidak ada E-Ticket yang cocok' : 'Belum ada E-Ticket'}
+                {searchQuery || eticketFilter !== 'all' ? 'Tidak ada e-tiket yang cocok' : 'Belum ada e-tiket'}
               </p>
               <p className="mt-1 text-xs text-slate-500">
                 {searchQuery || eticketFilter !== 'all'
                   ? 'Ubah kata kunci atau filter untuk melihat hasil lain.'
-                  : 'E-Ticket yang sudah dibayar untuk acara ini akan muncul di sini.'}
+                  : 'E-tiket yang sudah dibayar untuk acara ini akan muncul di sini.'}
               </p>
             </div>
           ) : (
@@ -321,7 +321,7 @@ export function WristbandListPage() {
             onClick={() => void eticketQuery.fetchNextPage()}
             className="w-full rounded-xl border border-border-subtle bg-white px-4 py-3 text-sm font-semibold text-hectix-navy disabled:opacity-50"
           >
-            {eticketQuery.isFetchingNextPage ? 'Memuat...' : 'Muat lebih banyak E-Ticket'}
+            {eticketQuery.isFetchingNextPage ? 'Memuat...' : 'Muat lebih banyak e-tiket'}
           </button>
         )}
         {listTab === 'physical' && listQuery.hasNextPage && (
@@ -375,7 +375,7 @@ export function WristbandListPage() {
               <button
                 type="button"
                 onClick={() => setSelectedEticket(null)}
-                aria-label="Tutup detail e-ticket"
+                aria-label="Tutup detail e-tiket"
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600"
               >
                 <X className="h-4 w-4" />
@@ -461,7 +461,7 @@ export function WristbandListPage() {
                     await queryClient.invalidateQueries({ queryKey: ['scanner-etickets'] });
                   } catch (err) {
                     setRedeemError(
-                      err instanceof Error ? err.message : 'Gagal menukar e-ticket'
+                      err instanceof Error ? err.message : 'Gagal menukar e-tiket'
                     );
                   } finally {
                     setRedeemingEticket(false);

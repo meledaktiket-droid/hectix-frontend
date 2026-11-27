@@ -31,7 +31,7 @@ export function WristbandPairingView({
 
     if (wristbands.includes(code)) {
       playScanError();
-      setDuplicateMsg(`Gelang ${code} sudah dipindai dalam daftar ini.`);
+      setDuplicateMsg(`Tiket fisik ${code} sudah dipindai dalam daftar ini.`);
       return;
     }
 
@@ -81,7 +81,7 @@ export function WristbandPairingView({
       {!isComplete ? (
         <div className="relative flex min-h-[280px] flex-1 flex-col">
           <CameraViewfinder
-            guideText={`Pindai QR Gelang Fisik ke-${wristbands.length + 1} dari ${targetCount}`}
+            guideText={`Pindai QR tiket fisik ke-${wristbands.length + 1} dari ${targetCount}`}
             accentColor="blue"
             paused={manualOpen}
             onScan={handleAddWristband}
@@ -96,7 +96,7 @@ export function WristbandPairingView({
               Semua Tiket Siap Diserahkan
             </h3>
             <p className="mt-1 text-xs text-slate-600">
-              Periksa kembali daftar kode gelang sebelum konfirmasi aktivasi.
+              Periksa kembali daftar kode tiket fisik sebelum konfirmasi aktivasi.
             </p>
           </div>
         </div>
@@ -148,8 +148,8 @@ export function WristbandPairingView({
 
       <ManualCodeModal
         open={manualOpen}
-        title="Input Kode Gelang Fisik"
-        placeholder="Masukkan kode QR gelang"
+        title="Input kode tiket fisik"
+        placeholder="Masukkan kode QR tiket fisik"
         onClose={() => setManualOpen(false)}
         onSubmit={handleAddWristband}
       />

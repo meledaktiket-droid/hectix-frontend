@@ -51,7 +51,7 @@ export function RedemptionPage() {
         setStep({ name: 'select_qty', lookup: data });
       } catch (err) {
         playScanError();
-        setErrorMsg(err instanceof Error ? err.message : 'Gagal membaca e-ticket.');
+        setErrorMsg(err instanceof Error ? err.message : 'Gagal membaca e-tiket.');
       } finally {
         setIsLoading(false);
       }
@@ -160,7 +160,7 @@ export function RedemptionPage() {
       )}
 
       <CameraViewfinder
-        guideText="Arahkan kamera ke QR Code E-Ticket untuk Tukar Tiket / Akses"
+        guideText="Arahkan kamera ke QR e-tiket untuk menukar tiket atau akses"
         accentColor="blue"
         paused={manualOpen || isLoading}
         onScan={handleLookupCode}
@@ -169,8 +169,8 @@ export function RedemptionPage() {
 
       <ManualCodeModal
         open={manualOpen}
-        title="Input Kode E-Ticket"
-        placeholder="Masukkan kode order / e-ticket"
+        title="Input kode e-tiket"
+        placeholder="Masukkan kode pesanan / e-tiket"
         onClose={() => setManualOpen(false)}
         onSubmit={handleLookupCode}
       />

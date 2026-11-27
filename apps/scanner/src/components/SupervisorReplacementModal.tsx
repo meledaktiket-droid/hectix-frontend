@@ -12,9 +12,9 @@ interface SupervisorReplacementModalProps {
 }
 
 const REASONS = [
-  'Gelang Robek / Putus',
-  'QR Rusak / Tidak Terbaca',
-  'Gelang Hilang di Area Venue',
+  'Tiket fisik robek atau putus',
+  'Kode QR tiket fisik rusak atau tidak terbaca',
+  'Tiket fisik hilang di area venue',
 ];
 
 export function SupervisorReplacementModal({
@@ -70,7 +70,7 @@ function SupervisorReplacementForm({
     } catch (err) {
       playScanError();
       setErrorMsg(
-        err instanceof Error ? err.message : 'Gagal mengganti gelang fisik.'
+        err instanceof Error ? err.message : 'Gagal mengganti tiket fisik.'
       );
     } finally {
       setIsSubmitting(false);
@@ -93,10 +93,10 @@ function SupervisorReplacementForm({
             </div>
             <div>
               <h2 className="font-heading text-base font-bold text-slate-900">
-                Ganti Tiket Supervisor
+                Ganti tiket fisik
               </h2>
               <p className="text-xs text-slate-500">
-                Gelang lama akan di-VOID otomatis
+                Tiket fisik lama akan dibatalkan otomatis
               </p>
             </div>
           </div>
@@ -137,7 +137,7 @@ function SupervisorReplacementForm({
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Kode Gelang Lama (Rusak / Hilang)
+                Kode tiket fisik lama (rusak atau hilang)
               </label>
               <input
                 type="text"
@@ -151,7 +151,7 @@ function SupervisorReplacementForm({
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Kode Gelang Baru (Pengganti)
+                Kode tiket fisik baru (pengganti)
               </label>
               <input
                 type="text"
@@ -200,7 +200,7 @@ function SupervisorReplacementForm({
               disabled={isSubmitting || !oldCode.trim() || !newCode.trim() || !pin.trim()}
               className="mt-2 flex min-h-12 w-full items-center justify-center rounded-xl bg-hectix-navy px-4 text-sm font-semibold text-white disabled:opacity-40"
             >
-              {isSubmitting ? 'Memproses...' : 'Otorisasi & Ganti Gelang'}
+              {isSubmitting ? 'Memproses...' : 'Otorisasi dan ganti tiket fisik'}
             </button>
           </form>
         )}

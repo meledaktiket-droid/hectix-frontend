@@ -421,7 +421,7 @@ export async function replaceWristband(payload: {
 
   return {
     success: true,
-    message: res.message || `Gelang ${oldCode} berhasil diganti ke ${newCode}.`,
+    message: res.message || `Tiket fisik ${oldCode} berhasil diganti dengan ${newCode}.`,
   };
 }
 

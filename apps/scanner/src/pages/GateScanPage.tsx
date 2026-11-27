@@ -124,16 +124,16 @@ export function GateScanPage() {
 
       {activeEvent && sessions.length === 0 && (
         <div className="border-t border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-          <p className="font-semibold">Belum ada sesi gate / tiket fisik untuk event ini.</p>
+          <p className="font-semibold">Belum ada sesi gate untuk acara ini.</p>
           <p className="mt-0.5 text-amber-800">
-            Jika event hanya menggunakan E-Ticket, gunakan menu Tukar untuk memverifikasi tiket.
+            Jika acara hanya menggunakan e-tiket, buka menu tukar untuk memverifikasi tiket.
           </p>
           <button
             type="button"
             onClick={() => setOperationalMode('redemption')}
             className="mt-2 inline-flex items-center rounded-lg bg-hectix-navy px-3 py-1.5 text-xs font-semibold text-white"
           >
-            Buka Menu Tukar E-Ticket
+            Buka menu tukar e-tiket
           </button>
         </div>
       )}
@@ -141,7 +141,7 @@ export function GateScanPage() {
       <ManualCodeModal
         open={manualOpen}
         title={isGateIn ? 'Input Manual Gate Masuk' : 'Input Manual Gate Keluar'}
-        placeholder="Masukkan kode QR gelang / tiket"
+        placeholder="Masukkan kode QR tiket fisik"
         onClose={() => setManualOpen(false)}
         onSubmit={handleScanCode}
       />

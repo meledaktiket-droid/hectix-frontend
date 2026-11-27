@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { ArrowDown, RefreshCw } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
 import { ModeSelectorModal } from './components/ModeSelectorModal';
 import { OfflineBanner } from './components/OfflineBanner';
@@ -8,6 +10,7 @@ import { ScannerProvider } from './context/ScannerContext';
 import { useScanner } from './context/scannerStore';
 import { unlockAudio } from './lib/feedback';
 import { signOutScanner } from './lib/api';
+import { usePullToRefresh } from './hooks/usePullToRefresh';
 import { DashboardPage } from './pages/DashboardPage';
 import { GateScanPage } from './pages/GateScanPage';
 import { InviteAcceptPage } from './pages/InviteAcceptPage';
@@ -25,8 +28,34 @@ function ScannerShell() {
     activeEvent,
     activeTab,
     operationalMode,
+    isOnline,
     refetchEvents,
   } = useScanner();
+  const queryClient = useQueryClient();
+  const refreshActiveQueries = useCallback(async () => {
+    await queryClient.refetchQueries({ type: 'active' }, { throwOnError: true });
+  }, [queryClient]);
+  const { containerRef, pullDistance, status } = usePullToRefresh({
+    disabled:
+      isAuthLoading ||
+      !user ||
+      (isEventsError && !activeEvent) ||
+      (!isEventsLoading && !isEventsError && !activeEvent),
+    isOnline,
+    onRefresh: refreshActiveQueries,
+  });
+
+  const hasPullMessage = ['refreshing', 'refreshed', 'offline', 'error'].includes(status);
+  const pullIndicatorHeight = hasPullMessage ? 44 : pullDistance;
+  const pullMessage = {
+    idle: '',
+    pulling: 'Tarik untuk memperbarui',
+    ready: 'Lepas untuk memperbarui',
+    refreshing: 'Memperbarui data...',
+    refreshed: 'Data diperbarui',
+    offline: 'Offline. Data belum diperbarui.',
+    error: 'Gagal memperbarui. Coba tarik lagi.',
+  }[status];
 
   if (isAuthLoading) {
     return (
@@ -115,7 +144,26 @@ function ScannerShell() {
       <TopBar />
       <OfflineBanner />
 
-      <main className="flex flex-1 flex-col overflow-y-auto">
+      <main ref={containerRef} className="flex flex-1 flex-col overflow-y-auto">
+        <div
+          role="status"
+          aria-live="polite"
+          aria-hidden={pullIndicatorHeight === 0}
+          className="flex shrink-0 items-center justify-center gap-2 overflow-hidden text-xs font-medium text-slate-500 transition-[height] duration-150"
+          style={{ height: pullIndicatorHeight }}
+        >
+          {status === 'refreshing' ? (
+            <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+          ) : status === 'pulling' || status === 'ready' ? (
+            <ArrowDown
+              className={`h-3.5 w-3.5 transition-transform ${status === 'ready' ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
+          ) : hasPullMessage ? (
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+          ) : null}
+          {pullMessage}
+        </div>
         {activeTab === 'home' && <DashboardPage />}
 
         {activeTab === 'scan' && operationalMode === 'redemption' && <RedemptionPage />}

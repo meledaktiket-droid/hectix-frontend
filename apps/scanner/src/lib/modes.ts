@@ -10,15 +10,15 @@ export const MODE_OPTIONS: {
 }[] = [
   {
     id: 'redemption',
-    title: 'Pos Penukaran E-Ticket',
-    description: 'Scan QR Order / E-Ticket dan pasangkan ke gelang fisik',
+    title: 'Pos Penukaran E-tiket',
+    description: 'Pindai QR e-tiket dan pasangkan dengan tiket fisik',
     badgeColor: 'bg-blue-100 text-hectix-blue',
     icon: RefreshCw,
   },
   {
     id: 'gate_in',
     title: 'Gate Masuk (Gate-In)',
-    description: 'Validasi gelang/tiket pengunjung masuk area acara',
+    description: 'Validasi tiket fisik sebelum pengunjung masuk area acara',
     badgeColor: 'bg-emerald-100 text-status-success',
     icon: ArrowDownRight,
   },

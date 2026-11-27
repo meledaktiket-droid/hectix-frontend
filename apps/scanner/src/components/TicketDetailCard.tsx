@@ -94,7 +94,7 @@ export function TicketDetailCard({
             <div>
               <p className="text-xs font-bold">Semua Tiket Sudah Ditukar</p>
               <p className="mt-0.5 text-xs opacity-90">
-                Pesanan ini tidak memiliki sisa tiket untuk ditukarkan ke gelang fisik.
+                Pesanan ini tidak memiliki sisa e-tiket untuk ditukar.
               </p>
             </div>
           </div>

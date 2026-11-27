@@ -18,7 +18,7 @@ export function mapGateError(rawMessage: string): MappedGateError {
     return {
       outcome: 'rejected_duplicate',
       title: 'Tiket Sudah Digunakan',
-      message: rawMessage || 'Gelang/tiket ini sudah tercatat masuk di dalam venue.',
+      message: rawMessage || 'Tiket fisik ini sudah tercatat masuk di venue.',
     };
   }
 
@@ -33,7 +33,7 @@ export function mapGateError(rawMessage: string): MappedGateError {
       title: 'Tiket Belum Aktif',
       message:
         rawMessage ||
-        'Pengunjung harus menukarkan e-ticket di Pos Penukaran terlebih dahulu.',
+        'Pengunjung harus menukarkan e-tiket di pos penukaran terlebih dahulu.',
     };
   }
 
@@ -69,6 +69,6 @@ export function mapGateError(rawMessage: string): MappedGateError {
   return {
     outcome: 'rejected_generic',
     title: 'Scan Ditolak',
-    message: rawMessage || 'Kode gelang atau tiket tidak valid untuk aksi ini.',
+    message: rawMessage || 'Kode tiket fisik tidak valid untuk aksi ini.',
   };
 }
