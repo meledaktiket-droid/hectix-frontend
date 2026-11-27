@@ -33,10 +33,20 @@ export interface ScannerSession {
 export interface ReconciliationSummary {
   totalSold: number;
   totalRedeemed: number;
+  totalWristbandsGenerated: number;
   currentlyInside: number;
   totalGateIn: number;
   totalGateOut: number;
   totalVoidReplaced: number;
+}
+
+export interface ScannerActivity {
+  id: string;
+  action: 'GATE_IN' | 'GATE_OUT' | 'REDEEM' | 'OTS' | 'REPLACE';
+  actorName: string;
+  sessionName: string;
+  message: string;
+  createdAt: string;
 }
 
 export interface RecentScanItem {
@@ -158,6 +168,7 @@ export interface RedeemedEticketItem {
 }
 
 export interface RedeemedEticketStats {
+  totalSold: number;
   totalRedeemed: number;
   totalCapacity: number;
 }

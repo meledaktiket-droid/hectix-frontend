@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+﻿import { useState } from 'react';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronRight, Clock, Search, Ticket, TicketX, User, X } from 'lucide-react';
 import { WristbandDetailSheet } from '../components/WristbandDetailSheet';
 import { useScanner } from '../context/scannerStore';
@@ -39,32 +39,40 @@ export function WristbandListPage() {
   const [redeemingEticket, setRedeemingEticket] = useState(false);
   const [redeemError, setRedeemError] = useState<string | null>(null);
 
-  const eticketQuery = useQuery({
+  const eticketQuery = useInfiniteQuery({
     queryKey: ['scanner-etickets', activeEvent?.id, eticketFilter, searchQuery],
-    queryFn: () =>
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) =>
       getRedeemedEtickets({
         eventId: activeEvent!.id,
         status: eticketFilter,
         query: searchQuery,
+        offset: pageParam,
       }),
+    getNextPageParam: (lastPage) => lastPage.nextOffset ?? undefined,
     enabled: Boolean(activeEvent?.id) && listTab === 'eticket',
   });
 
-  const listQuery = useQuery({
+  const listQuery = useInfiniteQuery({
     queryKey: ['scanner-wristbands', activeEvent?.id, statusFilter, searchQuery],
-    queryFn: () =>
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) =>
       getPhysicalTicketList({
         eventId: activeEvent!.id,
         status: statusFilter,
         query: searchQuery,
+        offset: pageParam,
       }),
+    getNextPageParam: (lastPage) => lastPage.nextOffset ?? undefined,
     enabled: Boolean(activeEvent?.id) && listTab === 'physical',
   });
 
-  const etickets = eticketQuery.data?.etickets ?? [];
-  const eticketStats = eticketQuery.data?.stats;
-  const wristbands = listQuery.data?.tickets ?? [];
-  const physicalStats = listQuery.data?.stats;
+  const eticketPages = eticketQuery.data?.pages ?? [];
+  const etickets = eticketPages.flatMap((page) => page.etickets);
+  const eticketStats = eticketPages[0]?.stats;
+  const physicalPages = listQuery.data?.pages ?? [];
+  const wristbands = physicalPages.flatMap((page) => page.tickets);
+  const physicalStats = physicalPages[0]?.stats;
 
   return (
     <div className="flex flex-1 flex-col bg-slate-50">
@@ -77,12 +85,14 @@ export function WristbandListPage() {
             </h2>
             {listTab === 'eticket' && eticketStats && (
               <p className="text-xs font-medium text-slate-500">
-                Ditukar: <span className="font-bold text-hectix-navy">{eticketStats.totalRedeemed} / {eticketStats.totalCapacity}</span> tiket
+                Ditukar: <span className="font-bold text-hectix-navy">{eticketStats.totalRedeemed} / {eticketStats.totalSold}</span> dari tiket terjual
               </p>
             )}
             {listTab === 'physical' && physicalStats && (
               <p className="text-xs font-medium text-slate-500">
-                Masuk / Keluar: <span className="font-bold text-hectix-navy">{physicalStats.enteredCount} / {physicalStats.totalCapacity}</span> tiket
+                Di dalam: <span className="font-bold text-hectix-navy">{physicalStats.inside}</span>
+                {' Â· '}Sudah keluar: <span className="font-bold text-hectix-navy">{physicalStats.exited}</span>
+                {' Â· '}Tiket fisik dibuat: <span className="font-bold text-hectix-navy">{physicalStats.totalTickets}</span>
               </p>
             )}
           </div>
@@ -117,7 +127,9 @@ export function WristbandListPage() {
         <div className="relative">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
+            id="scanner-ticket-search"
             type="search"
+            aria-label="Cari tiket"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={
@@ -176,14 +188,27 @@ export function WristbandListPage() {
       {/* Content */}
       <div className="flex-1 space-y-2.5 p-4">
         {listTab === 'eticket' ? (
-          etickets.length === 0 ? (
+          eticketQuery.isPending ? (
+            <div role="status" aria-live="polite" aria-busy="true" className="rounded-2xl border border-border-subtle bg-white p-6 text-center text-sm text-slate-500">
+              Memuat daftar E-Ticket...
+            </div>
+          ) : eticketQuery.isError ? (
+            <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-sm text-red-800">
+              <p>Daftar E-Ticket gagal dimuat. Periksa koneksi lalu coba lagi.</p>
+              <button type="button" onClick={() => void eticketQuery.refetch()} className="mt-2 font-bold underline">
+                Coba lagi
+              </button>
+            </div>
+          ) : etickets.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
               <TicketX className="h-10 w-10 text-slate-300" />
               <p className="font-heading mt-3 text-sm font-bold text-slate-700">
-                Data E-Ticket Kosong
+                {searchQuery || eticketFilter !== 'all' ? 'Tidak ada E-Ticket yang cocok' : 'Belum ada E-Ticket'}
               </p>
               <p className="mt-1 text-xs text-slate-500">
-                Tidak ada e-ticket yang cocok dengan filter atau pencarian Anda.
+                {searchQuery || eticketFilter !== 'all'
+                  ? 'Ubah kata kunci atau filter untuk melihat hasil lain.'
+                  : 'E-Ticket yang sudah dibayar untuk acara ini akan muncul di sini.'}
               </p>
             </div>
           ) : (
@@ -230,14 +255,27 @@ export function WristbandListPage() {
               </button>
             ))
           )
+        ) : listQuery.isPending ? (
+          <div role="status" aria-live="polite" aria-busy="true" className="rounded-2xl border border-border-subtle bg-white p-6 text-center text-sm text-slate-500">
+            Memuat daftar tiket fisik...
+          </div>
+        ) : listQuery.isError ? (
+          <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-sm text-red-800">
+            <p>Daftar tiket fisik gagal dimuat. Periksa koneksi lalu coba lagi.</p>
+            <button type="button" onClick={() => void listQuery.refetch()} className="mt-2 font-bold underline">
+              Coba lagi
+            </button>
+          </div>
         ) : wristbands.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
             <TicketX className="h-10 w-10 text-slate-300" />
             <p className="font-heading mt-3 text-sm font-bold text-slate-700">
-              Data Tiket Kosong
+              {searchQuery || statusFilter !== 'all' ? 'Tidak ada tiket yang cocok' : 'Belum ada tiket fisik'}
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Tidak ada tiket fisik yang cocok dengan filter atau pencarian Anda.
+              {searchQuery || statusFilter !== 'all'
+                ? 'Ubah kata kunci atau filter untuk melihat hasil lain.'
+                : 'Tiket fisik yang dibuat untuk acara ini akan muncul di sini.'}
             </p>
           </div>
         ) : (
@@ -275,6 +313,38 @@ export function WristbandListPage() {
               </button>
             );
           })
+        )}
+        {listTab === 'eticket' && eticketQuery.hasNextPage && (
+          <button
+            type="button"
+            disabled={eticketQuery.isFetchingNextPage}
+            onClick={() => void eticketQuery.fetchNextPage()}
+            className="w-full rounded-xl border border-border-subtle bg-white px-4 py-3 text-sm font-semibold text-hectix-navy disabled:opacity-50"
+          >
+            {eticketQuery.isFetchingNextPage ? 'Memuat...' : 'Muat lebih banyak E-Ticket'}
+          </button>
+        )}
+        {listTab === 'physical' && listQuery.hasNextPage && (
+          <button
+            type="button"
+            disabled={listQuery.isFetchingNextPage}
+            onClick={() => void listQuery.fetchNextPage()}
+            className="w-full rounded-xl border border-border-subtle bg-white px-4 py-3 text-sm font-semibold text-hectix-navy disabled:opacity-50"
+          >
+            {listQuery.isFetchingNextPage ? 'Memuat...' : 'Muat lebih banyak tiket'}
+          </button>
+        )}
+        {eticketQuery.isFetchNextPageError && (
+          <div role="alert" className="text-center text-xs text-red-700">
+            <p>Gagal memuat halaman berikutnya.</p>
+            <button type="button" onClick={() => void eticketQuery.fetchNextPage()} className="mt-1 font-bold underline">Coba lagi</button>
+          </div>
+        )}
+        {listQuery.isFetchNextPageError && (
+          <div role="alert" className="text-center text-xs text-red-700">
+            <p>Gagal memuat halaman berikutnya.</p>
+            <button type="button" onClick={() => void listQuery.fetchNextPage()} className="mt-1 font-bold underline">Coba lagi</button>
+          </div>
         )}
       </div>
 
@@ -415,3 +485,4 @@ export function WristbandListPage() {
     </div>
   );
 }
+

@@ -108,6 +108,7 @@ export async function getReconciliation(
     summary?: {
       totalETicketsPaid?: number;
       totalETicketsRedeemed?: number;
+      totalWristbandsGenerated?: number;
       currentInside?: number;
       uniqueEntered?: number;
       totalExited?: number;
@@ -118,11 +119,21 @@ export async function getReconciliation(
   return {
     totalSold: data.summary?.totalETicketsPaid ?? 0,
     totalRedeemed: data.summary?.totalETicketsRedeemed ?? 0,
+    totalWristbandsGenerated: data.summary?.totalWristbandsGenerated ?? 0,
     currentlyInside: data.summary?.currentInside ?? 0,
     totalGateIn: data.summary?.uniqueEntered ?? 0,
     totalGateOut: data.summary?.totalExited ?? 0,
     totalVoidReplaced: data.summary?.totalWristbandsVoid ?? 0,
   };
+}
+
+export async function getScannerRecentActivity(eventId: string): Promise<
+  import('../types/scanner').ScannerActivity[]
+> {
+  const data = await apiFetch<{ activities?: import('../types/scanner').ScannerActivity[] }>(
+    `/api/scanner/recent-activity?eventId=${encodeURIComponent(eventId)}`
+  );
+  return data.activities ?? [];
 }
 
 export async function lookupEticket(
@@ -255,8 +266,12 @@ export async function getPhysicalTicketList(params: {
   eventId: string;
   status?: import('../types/scanner').WristbandStatus | 'all';
   query?: string;
-}): Promise<{ tickets: PhysicalWristband[]; stats: import('../types/scanner').PhysicalTicketStats }> {
+  offset?: number;
+  limit?: number;
+}): Promise<{ tickets: PhysicalWristband[]; stats: import('../types/scanner').PhysicalTicketStats; hasMore: boolean; nextOffset: number | null }> {
   const qs = new URLSearchParams({ eventId: params.eventId });
+  qs.set('offset', String(params.offset ?? 0));
+  qs.set('limit', String(params.limit ?? 50));
   if (params.status && params.status !== 'all') {
     const goStatus =
       params.status === 'inside'
@@ -271,6 +286,8 @@ export async function getPhysicalTicketList(params: {
   const data = await apiFetch<{
     stats?: Partial<import('../types/scanner').PhysicalTicketStats>;
     tickets?: RawPhysicalTicket[];
+    hasMore?: boolean;
+    nextOffset?: number | null;
   }>(`/api/scanner/physical-tickets?${qs.toString()}`);
 
   const tickets: PhysicalWristband[] = (data?.tickets ?? []).map(mapPhysicalTicketRow);
@@ -278,6 +295,8 @@ export async function getPhysicalTicketList(params: {
   const s = data?.stats;
   return {
     tickets,
+    hasMore: data?.hasMore ?? false,
+    nextOffset: data?.nextOffset ?? null,
     stats: {
       totalTickets: s?.totalTickets ?? tickets.length,
       stock: s?.stock ?? 0,
@@ -303,23 +322,34 @@ export async function getRedeemedEtickets(params: {
   eventId: string;
   status?: 'all' | 'unredeemed' | 'redeemed';
   query?: string;
+  offset?: number;
+  limit?: number;
 }): Promise<{
   etickets: import('../types/scanner').RedeemedEticketItem[];
   stats: import('../types/scanner').RedeemedEticketStats;
+  hasMore: boolean;
+  nextOffset: number | null;
 }> {
   const qs = new URLSearchParams({ eventId: params.eventId });
+  qs.set('offset', String(params.offset ?? 0));
+  qs.set('limit', String(params.limit ?? 50));
   if (params.status && params.status !== 'all') qs.set('status', params.status);
   if (params.query?.trim()) qs.set('q', params.query.trim());
 
   const data = await apiFetch<{
     stats?: Partial<import('../types/scanner').RedeemedEticketStats>;
     etickets?: import('../types/scanner').RedeemedEticketItem[];
+    hasMore?: boolean;
+    nextOffset?: number | null;
   }>(`/api/scanner/etickets?${qs.toString()}`);
 
   const etickets = data?.etickets ?? [];
   return {
     etickets,
+    hasMore: data?.hasMore ?? false,
+    nextOffset: data?.nextOffset ?? null,
     stats: {
+      totalSold: data?.stats?.totalSold ?? 0,
       totalRedeemed: data?.stats?.totalRedeemed ?? 0,
       totalCapacity: data?.stats?.totalCapacity ?? 0,
     },
