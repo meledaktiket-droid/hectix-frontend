@@ -1,4 +1,4 @@
-﻿import { useQuery } from '@tanstack/react-query';
+﻿import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowRightLeft,
   ChevronRight,
@@ -7,6 +7,7 @@ import {
   Ticket,
   Users,
 } from 'lucide-react';
+import { useEffect } from 'react';
 import { useScanner } from '../context/scannerStore';
 import { getReconciliation, getScannerRecentActivity } from '../lib/api';
 import { cleanTicketName } from '../lib/formatTicketName';
@@ -27,10 +28,12 @@ export function DashboardPage() {
     activeEvent,
     activeSession,
     operationalMode,
+    isOnline,
     openModeModal,
     openSessionModal,
     setActiveTab,
   } = useScanner();
+  const queryClient = useQueryClient();
 
   const metricsQuery = useQuery({
     queryKey: ['scanner-reconciliation', activeEvent?.id],
@@ -47,6 +50,23 @@ export function DashboardPage() {
     refetchInterval: 10_000,
     refetchIntervalInBackground: false,
   });
+
+  useEffect(() => {
+    if (!activeEvent?.id || !isOnline) return;
+
+    const eventId = activeEvent.id;
+    const source = new EventSource(
+      `/api/scanner/dashboard/stream?eventId=${encodeURIComponent(eventId)}`
+    );
+    const refreshDashboard = () => {
+      void queryClient.invalidateQueries({ queryKey: ['scanner-reconciliation', eventId] });
+      void queryClient.invalidateQueries({ queryKey: ['scanner-recent-activity', eventId] });
+    };
+
+    source.onopen = refreshDashboard;
+    source.addEventListener('dashboard.updated', refreshDashboard);
+    return () => source.close();
+  }, [activeEvent?.id, isOnline, queryClient]);
 
   const summary = metricsQuery.data;
   const activities = (activityQuery.data ?? []).slice(0, 5);

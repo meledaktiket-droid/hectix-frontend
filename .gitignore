@@ -31,3 +31,6 @@ blob-report/
 Thumbs.db
 .idea/
 .vscode/
+
+# Unused Folders
+anti-slop/
