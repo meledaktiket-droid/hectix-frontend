@@ -136,6 +136,26 @@ export async function getScannerRecentActivity(eventId: string): Promise<
   return data.activities ?? [];
 }
 
+export async function getPhysicalTicketActivity(params: {
+  eventId: string;
+  ticketId: string;
+  cursor?: string;
+}): Promise<import('../types/scanner').PhysicalTicketActivityPage> {
+  const qs = new URLSearchParams({ eventId: params.eventId });
+  if (params.cursor) qs.set('cursor', params.cursor);
+  const ticketId = encodeURIComponent(params.ticketId);
+  const data = await apiFetch<Partial<import('../types/scanner').PhysicalTicketActivityPage>>(
+    `/api/scanner/physical-tickets/${ticketId}/activity?${qs.toString()}`
+  );
+  return {
+    checkInCount: data.checkInCount ?? 0,
+    checkOutCount: data.checkOutCount ?? 0,
+    activities: data.activities ?? [],
+    hasMore: data.hasMore ?? false,
+    nextCursor: data.nextCursor ?? null,
+  };
+}
+
 export async function lookupEticket(
   code: string,
   eventId: string

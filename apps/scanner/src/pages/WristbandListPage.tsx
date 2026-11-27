@@ -479,6 +479,7 @@ export function WristbandListPage() {
       )}
 
       <WristbandDetailSheet
+        eventId={activeEvent?.id ?? ''}
         wristband={selectedWristband}
         onClose={() => setSelectedWristband(null)}
       />

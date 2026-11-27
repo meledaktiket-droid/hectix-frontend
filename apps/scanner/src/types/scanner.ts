@@ -120,11 +120,21 @@ export interface GateScanResult {
 
 export type WristbandStatus = 'stock' | 'active' | 'inside' | 'outside' | 'void';
 
-export interface WristbandTimelineEvent {
+export interface PhysicalTicketActivity {
   id: string;
-  label: string;
-  detail: string;
-  timestamp: string;
+  action: 'GATE_IN' | 'GATE_OUT';
+  actorName: string;
+  sessionName: string;
+  gateLabel: string;
+  createdAt: string;
+}
+
+export interface PhysicalTicketActivityPage {
+  checkInCount: number;
+  checkOutCount: number;
+  activities: PhysicalTicketActivity[];
+  hasMore: boolean;
+  nextCursor: string | null;
 }
 
 export interface PhysicalWristband {
@@ -136,9 +146,7 @@ export interface PhysicalWristband {
   orderRef: string;
   tierName: string;
   redeemedAt: string;
-  lastTapAt: string | null;
   replacedByCode?: string;
-  timeline: WristbandTimelineEvent[];
 }
 
 export interface PhysicalTicketStats {
