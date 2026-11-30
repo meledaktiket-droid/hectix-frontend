@@ -25,6 +25,21 @@ export function SettingsPage() {
       <h1 className="font-heading text-lg font-bold text-slate-900">Opsi</h1>
 
       <section className="rounded-2xl border border-border-subtle bg-white p-4">
+        <h2 className="text-xs font-medium text-slate-500">Akun Petugas</h2>
+        <div className="mt-2 flex items-center justify-between">
+          <div>
+            <p className="font-heading text-base font-bold text-slate-900">
+              {user?.name ?? 'Kru Scanner'}
+            </p>
+            <p className="text-xs text-slate-500">{user?.email ?? 'staff@hectix.id'}</p>
+          </div>
+          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold uppercase text-hectix-navy">
+            {user?.role ?? 'scanner'}
+          </span>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-border-subtle bg-white p-4">
         <div className="mb-3 flex items-center gap-2">
           <CalendarDays className="h-4 w-4 text-hectix-navy" />
           <h2 className="font-heading text-sm font-bold text-slate-900">
@@ -161,21 +176,6 @@ export function SettingsPage() {
               </p>
             )}
           </div>
-        </div>
-      </section>
-
-      <section className="rounded-2xl border border-border-subtle bg-white p-4">
-        <h2 className="text-xs font-medium text-slate-500">Akun Petugas</h2>
-        <div className="mt-2 flex items-center justify-between">
-          <div>
-            <p className="font-heading text-base font-bold text-slate-900">
-              {user?.name ?? 'Kru Scanner'}
-            </p>
-            <p className="text-xs text-slate-500">{user?.email ?? 'staff@hectix.id'}</p>
-          </div>
-          <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold uppercase text-hectix-navy">
-            {user?.role ?? 'scanner'}
-          </span>
         </div>
       </section>
 
