@@ -1,6 +1,8 @@
 ﻿import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  ArrowDownRight,
   ArrowRightLeft,
+  ArrowUpRight,
   ChevronRight,
   QrCode,
   ShieldCheck,
@@ -18,6 +20,22 @@ const ACTIVITY_ACTION_LABEL: Record<string, string> = {
   REDEEM: 'Penukaran e-tiket',
   OTS: 'Aktivasi tiket OTS',
   REPLACE: 'Penggantian tiket fisik',
+};
+
+const ACTIVITY_ACTION_ICON: Record<string, typeof ArrowDownRight> = {
+  GATE_IN: ArrowDownRight,
+  GATE_OUT: ArrowUpRight,
+  REDEEM: QrCode,
+  OTS: Ticket,
+  REPLACE: ArrowRightLeft,
+};
+
+const ACTIVITY_ACTION_ICON_COLOR: Record<string, string> = {
+  GATE_IN: 'text-status-success',
+  GATE_OUT: 'text-status-warning',
+  REDEEM: 'text-hectix-blue',
+  OTS: 'text-hectix-blue',
+  REPLACE: 'text-slate-500',
 };
 
 export function DashboardPage() {
@@ -266,12 +284,19 @@ export function DashboardPage() {
         ) : (
           <div className="divide-y divide-slate-100">
             {activities.map((activity) => {
+              const ActivityIcon = ACTIVITY_ACTION_ICON[activity.action] ?? QrCode;
               return (
                 <div
                   key={activity.id}
                   className="py-2.5 first:pt-0 last:pb-0"
                 >
-                  <p className="truncate text-sm font-semibold text-slate-900">{ACTIVITY_ACTION_LABEL[activity.action] ?? 'Aktivitas scanner'}</p>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <ActivityIcon
+                      aria-hidden="true"
+                      className={`h-4 w-4 shrink-0 ${ACTIVITY_ACTION_ICON_COLOR[activity.action] ?? 'text-slate-500'}`}
+                    />
+                    <p className="truncate text-sm font-semibold text-slate-900">{ACTIVITY_ACTION_LABEL[activity.action] ?? 'Aktivitas scanner'}</p>
+                  </div>
                   <p className="mt-0.5 truncate text-xs text-slate-500">
                     {activity.actorName}{activity.sessionName ? ` / ${cleanTicketName(activity.sessionName)}` : ''} / {new Date(activity.createdAt).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })}
                   </p>
