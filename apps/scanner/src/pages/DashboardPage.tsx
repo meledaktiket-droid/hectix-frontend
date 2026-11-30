@@ -5,7 +5,6 @@ import {
   QrCode,
   ShieldCheck,
   Ticket,
-  Users,
 } from 'lucide-react';
 import { useEffect } from 'react';
 import { useScanner } from '../context/scannerStore';
@@ -153,7 +152,7 @@ export function DashboardPage() {
           </h3>
           <span className="text-[11px] font-medium tabular-nums text-slate-400">
             {summary
-              ? `Total Terjual: ${summary.totalSold.toLocaleString('id-ID')}`
+              ? `E-tiket terjual: ${summary.totalSold.toLocaleString('id-ID')}`
               : metricsQuery.isPending
                 ? 'Memuat ringkasan...'
                 : 'Ringkasan tidak tersedia'}
@@ -176,18 +175,23 @@ export function DashboardPage() {
           <div className="grid grid-cols-2 gap-2.5">
             <div className="rounded-2xl border border-border-subtle bg-white p-3.5">
               <div className="flex items-center justify-between text-xs text-slate-500">
-                <span>Di Dalam Venue</span>
-                <Users className="h-3.5 w-3.5 text-status-success" />
+                <span>Tiket di dalam venue</span>
+                <Ticket className="h-3.5 w-3.5 text-status-success" />
               </div>
-              <p className="font-heading mt-1 text-2xl font-bold tabular-nums text-status-success">
-                {summary.currentlyInside.toLocaleString('id-ID')}
+              <p className="font-heading mt-1 flex flex-wrap items-baseline gap-x-1 text-status-success">
+                <span className="text-2xl font-bold tabular-nums">
+                  {summary.currentlyInside.toLocaleString('id-ID')}
+                </span>
+                <span className="text-sm font-semibold tabular-nums text-slate-400">
+                  / {summary.totalWristbandsGenerated.toLocaleString('id-ID')}
+                </span>
               </p>
-              <p className="mt-0.5 text-[11px] text-slate-400">Okupansi saat ini</p>
+              <p className="mt-0.5 text-[11px] text-slate-400">Di dalam / tiket fisik dibuat</p>
             </div>
 
             <div className="rounded-2xl border border-border-subtle bg-white p-3.5">
               <div className="flex items-center justify-between text-xs text-slate-500">
-                <span>Tiket Ditukar</span>
+                <span>E-tiket ditukar</span>
                 <Ticket className="h-3.5 w-3.5 text-hectix-blue" />
               </div>
               <p className="font-heading mt-1 text-2xl font-bold tabular-nums text-slate-900">
@@ -195,21 +199,22 @@ export function DashboardPage() {
               </p>
               <p className="mt-0.5 text-[11px] tabular-nums text-slate-400">
                 {summary.totalSold > 0
-                  ? `${Math.round((summary.totalRedeemed / summary.totalSold) * 100)}% dari terjual`
-                  : '0% dari terjual'}
+                  ? `${Math.round((summary.totalRedeemed / summary.totalSold) * 100)}% dari e-tiket terjual`
+                  : '0% dari e-tiket terjual'}
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-3 divide-x divide-slate-100 rounded-2xl border border-border-subtle bg-white py-3 text-center">
             <div className="px-2">
-              <p className="text-[11px] text-slate-500">Pengunjung unik masuk</p>
+              <p className="text-[11px] text-slate-500">Check-in unik per sesi</p>
               <p className="font-heading mt-0.5 text-base font-bold tabular-nums text-slate-900">
                 {summary.totalGateIn.toLocaleString('id-ID')}
               </p>
+              <p className="text-[10px] text-slate-400">Akumulasi semua sesi</p>
             </div>
             <div className="px-2">
-              <p className="text-[11px] text-slate-500">Tap keluar tercatat</p>
+              <p className="text-[11px] text-slate-500">Check-out tercatat</p>
               <p className="font-heading mt-0.5 text-base font-bold tabular-nums text-slate-900">
                 {summary.totalGateOut.toLocaleString('id-ID')}
               </p>

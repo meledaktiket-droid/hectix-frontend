@@ -134,7 +134,7 @@ export function RedemptionPage() {
   }
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center justify-between gap-2 border-b border-border-subtle bg-white px-4 py-2.5">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-hectix-blue">
           <RefreshCw className="h-3.5 w-3.5" />

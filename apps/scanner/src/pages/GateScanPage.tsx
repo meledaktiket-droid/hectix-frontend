@@ -76,7 +76,7 @@ export function GateScanPage() {
   );
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center justify-between border-b border-border-subtle bg-white px-4 py-2.5">
         <div className="flex items-center gap-2">
           <span

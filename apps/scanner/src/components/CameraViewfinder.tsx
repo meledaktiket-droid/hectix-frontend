@@ -59,13 +59,13 @@ export function CameraViewfinder({
     : '';
 
   return (
-    <div className="relative flex flex-1 flex-col overflow-hidden bg-slate-950 text-white">
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-slate-950 text-white">
       <video
         ref={videoRef}
         playsInline
         muted
         autoPlay
-        className={`h-full w-full object-cover transition-opacity duration-200 ${
+        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${
           isReady ? 'opacity-100' : 'opacity-0'
         }`}
       />
@@ -113,20 +113,12 @@ export function CameraViewfinder({
             <CameraOff className="h-7 w-7" />
           </div>
           <p className="mt-3 max-w-xs text-sm font-medium text-slate-200">{error}</p>
-          <button
-            type="button"
-            onClick={onManualInput}
-            className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl bg-hectix-blue px-5 text-sm font-semibold text-white active:scale-[0.98]"
-          >
-            <Keyboard className="h-4 w-4" />
-            Ketik Kode Manual
-          </button>
         </div>
       ) : (
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <div
             ref={reticleRef}
-            className="relative h-60 w-60 overflow-hidden rounded-2xl shadow-[0_0_0_9999px_rgba(2,6,23,0.58)]"
+            className="relative h-[min(15rem,72vw,40dvh)] w-[min(15rem,72vw,40dvh)] overflow-hidden rounded-2xl shadow-[0_0_0_9999px_rgba(2,6,23,0.58)]"
           >
             <span
               className={`absolute left-0 top-0 h-8 w-8 rounded-tl-2xl border-l-4 border-t-4 ${cornerClass}`}

@@ -138,13 +138,13 @@ function ScannerShell() {
 
   return (
     <div
-      className="mx-auto flex min-h-dvh w-full flex-col bg-slate-50 text-slate-900 md:max-w-lg md:border-x md:border-border-subtle"
+      className="mx-auto flex h-dvh w-full flex-col bg-slate-50 text-slate-900 md:max-w-lg md:border-x md:border-border-subtle"
       onPointerDown={unlockAudio}
     >
       <TopBar />
       <OfflineBanner />
 
-      <main ref={containerRef} className="flex flex-1 flex-col overflow-y-auto">
+      <main ref={containerRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <div
           role="status"
           aria-live="polite"
