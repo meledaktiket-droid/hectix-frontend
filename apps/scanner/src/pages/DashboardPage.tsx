@@ -207,20 +207,19 @@ export function DashboardPage() {
 
           <div className="grid grid-cols-3 divide-x divide-slate-100 rounded-2xl border border-border-subtle bg-white py-3 text-center">
             <div className="px-2">
-              <p className="text-[11px] text-slate-500">Check-in unik per sesi</p>
+              <p className="text-[11px] text-slate-500">Tap Masuk Unik</p>
               <p className="font-heading mt-0.5 text-base font-bold tabular-nums text-slate-900">
                 {summary.totalGateIn.toLocaleString('id-ID')}
               </p>
-              <p className="text-[10px] text-slate-400">Akumulasi semua sesi</p>
             </div>
             <div className="px-2">
-              <p className="text-[11px] text-slate-500">Check-out tercatat</p>
+              <p className="text-[11px] text-slate-500">Tap Keluar Tercatat</p>
               <p className="font-heading mt-0.5 text-base font-bold tabular-nums text-slate-900">
                 {summary.totalGateOut.toLocaleString('id-ID')}
               </p>
             </div>
             <div className="px-2">
-              <p className="text-[11px] text-slate-500">Tiket fisik dibuat</p>
+              <p className="text-[11px] text-slate-500">Tiket Fisik Dibuat</p>
               <p className="font-heading mt-0.5 text-base font-bold tabular-nums text-hectix-navy">
                 {summary.totalWristbandsGenerated.toLocaleString('id-ID')}
               </p>
