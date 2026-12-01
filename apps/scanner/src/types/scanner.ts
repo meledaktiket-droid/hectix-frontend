@@ -46,6 +46,10 @@ export interface ScannerActivity {
   actorName: string;
   sessionName: string;
   message: string;
+  ticketReference?: string;
+  oldTicketReference?: string;
+  newTicketReference?: string;
+  affectedCount?: number;
   createdAt: string;
 }
 

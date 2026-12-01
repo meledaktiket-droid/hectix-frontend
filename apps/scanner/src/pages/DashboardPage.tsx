@@ -250,7 +250,7 @@ export function DashboardPage() {
       <section className="rounded-2xl border border-border-subtle bg-white p-4">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="font-heading text-sm font-bold text-slate-900">
-            Aktivitas Tercatat
+            Aktivitas Terakhir
           </h3>
           <button
             type="button"
@@ -285,6 +285,13 @@ export function DashboardPage() {
           <div className="divide-y divide-slate-100">
             {activities.map((activity) => {
               const ActivityIcon = ACTIVITY_ACTION_ICON[activity.action] ?? QrCode;
+              const activityDetail = activity.affectedCount
+                ? `${activity.affectedCount} tiket ${activity.action === 'REDEEM' ? 'ditukar' : 'diaktifkan'}`
+                : activity.oldTicketReference || activity.newTicketReference
+                  ? `Tiket diganti: ${activity.oldTicketReference ?? 'tidak tersedia'} menjadi ${activity.newTicketReference ?? 'tidak tersedia'}`
+                  : activity.ticketReference
+                    ? `Kode tiket: ${activity.ticketReference}`
+                    : null;
               return (
                 <div
                   key={activity.id}
@@ -300,6 +307,7 @@ export function DashboardPage() {
                   <p className="mt-0.5 truncate text-xs text-slate-500">
                     {activity.actorName}{activity.sessionName ? ` / ${cleanTicketName(activity.sessionName)}` : ''} / {new Date(activity.createdAt).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })}
                   </p>
+                  {activityDetail && <p className="mt-0.5 truncate text-xs font-medium text-slate-600">{activityDetail}</p>}
                   <p className="mt-0.5 truncate text-xs text-slate-600">{activity.message}</p>
                 </div>
               );
