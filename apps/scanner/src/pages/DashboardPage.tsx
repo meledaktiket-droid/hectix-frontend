@@ -225,13 +225,13 @@ export function DashboardPage() {
 
           <div className="grid grid-cols-3 divide-x divide-slate-100 rounded-2xl border border-border-subtle bg-white py-3 text-center">
             <div className="px-2">
-              <p className="text-[11px] text-slate-500">Tap Masuk Unik</p>
+              <p className="text-[11px] text-slate-500">Tap Masuk</p>
               <p className="font-heading mt-0.5 text-base font-bold tabular-nums text-slate-900">
                 {summary.totalGateIn.toLocaleString('id-ID')}
               </p>
             </div>
             <div className="px-2">
-              <p className="text-[11px] text-slate-500">Tap Keluar Tercatat</p>
+              <p className="text-[11px] text-slate-500">Tap Keluar</p>
               <p className="font-heading mt-0.5 text-base font-bold tabular-nums text-slate-900">
                 {summary.totalGateOut.toLocaleString('id-ID')}
               </p>
