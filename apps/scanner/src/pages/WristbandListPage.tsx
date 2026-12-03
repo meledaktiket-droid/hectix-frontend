@@ -16,7 +16,6 @@ const FILTER_TABS: { id: WristbandStatus | 'all'; label: string }[] = [
   { id: 'void', label: 'Void' },
 ];
 
-type ListTab = 'eticket' | 'physical';
 type EticketFilter = 'all' | 'unredeemed' | 'redeemed';
 
 const ETICKET_FILTER_TABS: { id: EticketFilter; label: string }[] = [
@@ -26,9 +25,8 @@ const ETICKET_FILTER_TABS: { id: EticketFilter; label: string }[] = [
 ];
 
 export function WristbandListPage() {
-  const { activeEvent } = useScanner();
+  const { activeEvent, ticketListTab: listTab, setTicketListTab: setListTab } = useScanner();
   const queryClient = useQueryClient();
-  const [listTab, setListTab] = useState<ListTab>('eticket');
   const [eticketFilter, setEticketFilter] = useState<EticketFilter>('all');
   const [statusFilter, setStatusFilter] = useState<WristbandStatus | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');

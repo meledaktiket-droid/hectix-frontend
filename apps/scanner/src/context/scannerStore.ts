@@ -8,6 +8,8 @@ import type {
   StaffRole,
 } from '../types/scanner';
 
+export type TicketListTab = 'eticket' | 'physical';
+
 export interface ScannerContextValue {
   user: ScannerUser | null;
   staffRole: StaffRole;
@@ -21,6 +23,7 @@ export interface ScannerContextValue {
   activeSession: ScannerSession | null;
   operationalMode: OperationalMode;
   activeTab: AppTab;
+  ticketListTab: TicketListTab;
   isSessionModalOpen: boolean;
   isModeModalOpen: boolean;
   setActiveEventById: (id: string) => void;
@@ -28,6 +31,7 @@ export interface ScannerContextValue {
   setActiveSessionById: (id: string) => void;
   setOperationalMode: (mode: OperationalMode) => void;
   setActiveTab: (tab: AppTab) => void;
+  setTicketListTab: (tab: TicketListTab) => void;
   openSessionModal: () => void;
   closeSessionModal: () => void;
   openModeModal: () => void;

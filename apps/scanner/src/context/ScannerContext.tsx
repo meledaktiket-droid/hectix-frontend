@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getScannerEvents, getScannerSessions, getSession } from '../lib/api';
 import type { AppTab, OperationalMode } from '../types/scanner';
-import { ScannerContext } from './scannerStore';
+import { ScannerContext, type TicketListTab } from './scannerStore';
 
 const STORAGE_KEYS = {
   eventId: 'hectix_scanner_event_id',
@@ -32,6 +32,7 @@ export function ScannerProvider({ children }: { children: ReactNode }) {
   });
 
   const [activeTab, setActiveTab] = useState<AppTab>('home');
+  const [ticketListTab, setTicketListTab] = useState<TicketListTab>('eticket');
   const [isSessionModalOpen, setIsSessionModalOpen] = useState(false);
   const [isModeModalOpen, setIsModeModalOpen] = useState(false);
 
@@ -104,6 +105,7 @@ export function ScannerProvider({ children }: { children: ReactNode }) {
         activeSession,
         operationalMode,
         activeTab,
+        ticketListTab,
         isSessionModalOpen,
         isModeModalOpen,
         setActiveEventById,
@@ -113,6 +115,7 @@ export function ScannerProvider({ children }: { children: ReactNode }) {
         setActiveSessionById,
         setOperationalMode,
         setActiveTab,
+        setTicketListTab,
         openSessionModal: () => setIsSessionModalOpen(true),
         closeSessionModal: () => setIsSessionModalOpen(false),
         openModeModal: () => setIsModeModalOpen(true),
