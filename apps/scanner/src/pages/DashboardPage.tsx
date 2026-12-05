@@ -128,7 +128,7 @@ export function DashboardPage() {
   const ModeIcon = activeModeInfo.icon;
 
   return (
-    <div className="space-y-4 p-4 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(20rem,1fr)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:overflow-hidden lg:space-y-0 lg:p-6">
+    <div className="space-y-4 p-4 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(20rem,1fr)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:gap-x-[24px] lg:gap-y-[24px] lg:overflow-hidden lg:space-y-0 lg:p-6">
       <div data-scanner-guide="dashboard-staff" className="flex items-center justify-between lg:col-span-2">
         <div>
           <p className="text-xs text-slate-500">Petugas Aktif</p>
@@ -365,11 +365,19 @@ export function DashboardPage() {
                             {activityTimeFormatter.format(new Date(activity.createdAt))}
                           </time>
                         </div>
-                        <p className="mt-0.5 break-words text-[11px] leading-snug text-slate-600">
-                          <span className="font-medium">Jenis:</span>{' '}
-                          {activity.ticketTypeNames?.length ? activity.ticketTypeNames.join(', ') : '-'}
-                          {activityDetail && <span className="text-slate-500"> · {activityDetail}</span>}
-                        </p>
+                        {activity.action === 'REDEEM' ? (
+                          activityDetail && (
+                            <p className="mt-0.5 break-words text-[11px] leading-snug text-slate-600">
+                              {activityDetail}
+                            </p>
+                          )
+                        ) : (
+                          <p className="mt-0.5 break-words text-[11px] leading-snug text-slate-600">
+                            <span className="font-medium">Jenis:</span>{' '}
+                            {activity.ticketTypeNames?.length ? activity.ticketTypeNames.join(', ') : '-'}
+                            {activityDetail && <span className="text-slate-500"> · {activityDetail}</span>}
+                          </p>
+                        )}
                       </div>
                     );
                   })}
