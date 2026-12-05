@@ -93,7 +93,7 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-4 p-4">
-      <div className="flex items-center justify-between">
+      <div data-scanner-guide="dashboard-staff" className="flex items-center justify-between">
         <div>
           <p className="text-xs text-slate-500">Petugas Aktif</p>
           <p className="font-heading text-sm font-bold text-slate-900">
@@ -106,7 +106,7 @@ export function DashboardPage() {
         </span>
       </div>
 
-      <section className="rounded-2xl border border-border-subtle bg-white p-4 shadow-xs">
+      <section data-scanner-guide="dashboard-actions" className="rounded-2xl border border-border-subtle bg-white p-4 shadow-xs">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <div
@@ -163,7 +163,7 @@ export function DashboardPage() {
         </div>
       </section>
 
-      <section>
+      <section data-scanner-guide="dashboard-summary">
         <div className="mb-2 flex items-center justify-between">
           <h3 className="font-heading text-xs font-bold uppercase tracking-wider text-slate-500">
             Ringkasan Langsung
@@ -247,7 +247,10 @@ export function DashboardPage() {
         ) : null}
       </section>
 
-      <section className="rounded-2xl border border-border-subtle bg-white p-4">
+      <section
+        data-scanner-guide="dashboard-activity"
+        className="rounded-2xl border border-border-subtle bg-white p-4"
+      >
         <div className="mb-3 flex items-center justify-between">
           <h3 className="font-heading text-sm font-bold text-slate-900">
             Aktivitas Terakhir

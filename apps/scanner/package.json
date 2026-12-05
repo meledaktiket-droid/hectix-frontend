@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.1",
+    "driver.js": "^1.14.0",
     "jsqr": "^1.4.0",
     "lucide-react": "^0.513.0",
     "react": "^19.3.1",

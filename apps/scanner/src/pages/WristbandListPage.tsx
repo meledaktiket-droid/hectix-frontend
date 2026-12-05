@@ -73,7 +73,7 @@ export function WristbandListPage() {
   const physicalStats = physicalPages[0]?.stats;
 
   return (
-    <div className="flex flex-1 flex-col bg-slate-50">
+    <div data-scanner-guide="ticket-list" className="flex flex-1 flex-col bg-slate-50">
       {/* Header + Tabs + Search */}
       <div className="space-y-3 border-b border-border-subtle bg-white p-4">
         <div className="flex items-center justify-between gap-2">
@@ -97,7 +97,10 @@ export function WristbandListPage() {
         </div>
 
         {/* E-Ticket vs Tiket Fisik Tabs */}
-        <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
+        <div
+          data-scanner-guide="ticket-list-tabs"
+          className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1"
+        >
           <button
             type="button"
             onClick={() => setListTab('eticket')}
@@ -111,6 +114,7 @@ export function WristbandListPage() {
           </button>
           <button
             type="button"
+            data-scanner-guide="ticket-physical-tab"
             onClick={() => setListTab('physical')}
             className={`rounded-lg py-2 text-xs font-bold transition ${
               listTab === 'physical'
@@ -122,7 +126,7 @@ export function WristbandListPage() {
           </button>
         </div>
 
-        <div className="relative">
+        <div data-scanner-guide="ticket-search" className="relative">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             id="scanner-ticket-search"
@@ -141,7 +145,7 @@ export function WristbandListPage() {
 
         {/* Filter Pills */}
         {listTab === 'eticket' ? (
-          <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+          <div data-scanner-guide="ticket-filters" className="flex gap-1.5 overflow-x-auto pb-0.5">
             {ETICKET_FILTER_TABS.map((tab) => {
               const active = eticketFilter === tab.id;
               return (
@@ -161,7 +165,7 @@ export function WristbandListPage() {
             })}
           </div>
         ) : (
-          <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+          <div data-scanner-guide="ticket-filters" className="flex gap-1.5 overflow-x-auto pb-0.5">
             {FILTER_TABS.map((tab) => {
               const active = statusFilter === tab.id;
               return (

@@ -9,7 +9,7 @@ import { playScanError, playScanSuccess, playScanWarning } from '../lib/feedback
 import { enqueueOfflineScan } from '../lib/offlineQueue';
 import type { GateScanResult } from '../types/scanner';
 
-export function GateScanPage() {
+export function GateScanPage({ previewOnly = false }: { previewOnly?: boolean }) {
   const { activeEvent, activeSession, sessions, operationalMode, isOnline, openModeModal, setOperationalMode } =
     useScanner();
   const isGateIn = operationalMode === 'gate_in';
@@ -80,6 +80,7 @@ export function GateScanPage() {
       <div className="flex items-center justify-between border-b border-border-subtle bg-white px-4 py-2.5">
         <div className="flex items-center gap-2">
           <span
+            data-scanner-guide="scan-mode"
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
               isGateIn
                 ? 'bg-status-success-bg text-status-success'
@@ -109,15 +110,18 @@ export function GateScanPage() {
       </div>
 
       <CameraViewfinder
+        previewOnly={previewOnly}
         guideText={
-          isChecking
+          previewOnly
+            ? 'Demo kamera aktif. QR tidak dipindai dan kode manual dinonaktifkan.'
+            : isChecking
             ? 'Memeriksa validitas tiket...'
             : isGateIn
               ? 'Pindai QR Tiket untuk Gate Masuk'
               : 'Pindai QR Tiket untuk Gate Keluar'
         }
         accentColor={isGateIn ? 'green' : 'amber'}
-        paused={manualOpen || isChecking || Boolean(scanResult) || !activeSession}
+        paused={previewOnly || manualOpen || isChecking || Boolean(scanResult) || !activeSession}
         onScan={handleScanCode}
         onManualInput={() => setManualOpen(true)}
       />

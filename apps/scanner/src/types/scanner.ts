@@ -16,7 +16,9 @@ export interface ScannerEvent {
   name: string;
   status: string;
   startsAt: string;
+  endsAt?: string | null;
   venueName?: string | null;
+  city?: string | null;
 }
 
 export interface ScannerSession {

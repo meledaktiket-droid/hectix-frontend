@@ -16,7 +16,7 @@ type RedemptionStep =
   | { name: 'pair_wristband'; lookup: RedemptionOrderLookup; quantities: Record<string, number> }
   | { name: 'success'; result: RedeemResult };
 
-export function RedemptionPage() {
+export function RedemptionPage({ previewOnly = false }: { previewOnly?: boolean }) {
   const { activeEvent, openModeModal } = useScanner();
   const [step, setStep] = useState<RedemptionStep>({ name: 'scan_ticket' });
   const [quantities, setQuantities] = useState<Record<string, number>>({});
@@ -136,7 +136,7 @@ export function RedemptionPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center justify-between gap-2 border-b border-border-subtle bg-white px-4 py-2.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-hectix-blue">
+        <span data-scanner-guide="scan-mode" className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-hectix-blue">
           <RefreshCw className="h-3.5 w-3.5" />
           POS PENUKARAN
         </span>
@@ -160,9 +160,10 @@ export function RedemptionPage() {
       )}
 
       <CameraViewfinder
+        previewOnly={previewOnly}
         guideText="Arahkan kamera ke QR e-tiket untuk menukar tiket atau akses"
         accentColor="blue"
-        paused={manualOpen || isLoading}
+        paused={previewOnly || manualOpen || isLoading}
         onScan={handleLookupCode}
         onManualInput={() => setManualOpen(true)}
       />

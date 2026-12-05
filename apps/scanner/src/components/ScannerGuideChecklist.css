@@ -1,0 +1,88 @@
+.driver-checklist.hectix-scanner-guides {
+  --driver-checklist-color: #0c2d57;
+  --driver-popover-font-family: Inter, system-ui, sans-serif;
+  color: #0f172a;
+}
+
+@media (min-width: 768px) {
+  .driver-checklist.hectix-scanner-guides {
+    --driver-checklist-offset-x: calc((100vw - 512px) / 2 + 12px);
+  }
+}
+
+.driver-checklist.hectix-scanner-guides .driver-checklist-panel {
+  border-color: #dce4ec;
+  border-radius: 12px;
+}
+
+.driver-checklist.hectix-scanner-guides .driver-checklist-title {
+  margin-right: 48px;
+  color: #0c2d57;
+  font-weight: 700;
+}
+
+.driver-checklist.hectix-scanner-guides .driver-checklist-close-btn {
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  color: #475569;
+}
+
+.driver-checklist.hectix-scanner-guides
+  .driver-checklist-close-btn:focus-visible,
+.driver-checklist.hectix-scanner-guides
+  .driver-checklist-item-trigger:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.driver-checklist.hectix-scanner-guides .driver-checklist-item-description {
+  color: #475569;
+}
+
+.driver-popover {
+  max-width: min(320px, calc(100vw - 24px));
+  border: 1px solid #dce4ec;
+  border-radius: 12px;
+  color: #0f172a;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.driver-popover-title {
+  padding-right: 40px;
+  color: #0c2d57;
+  font-size: 16px;
+}
+
+.driver-popover-description {
+  color: #334155;
+  font-size: 13px;
+}
+
+.driver-popover-close-btn {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+
+.driver-popover-close-btn:focus-visible,
+.driver-popover-footer-btn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.driver-popover-footer-btn {
+  min-height: 44px;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #0c2d57;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .driver-checklist.hectix-scanner-guides .driver-checklist-panel {
+    animation: none;
+  }
+}

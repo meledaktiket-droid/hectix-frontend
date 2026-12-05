@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { driver } from 'driver.js';
 import { ArrowDown, RefreshCw } from 'lucide-react';
 import { BottomNav } from './components/BottomNav';
 import { ModeSelectorModal } from './components/ModeSelectorModal';
 import { OfflineBanner } from './components/OfflineBanner';
+import { ScannerGuideChecklist } from './components/ScannerGuideChecklist';
 import { SessionSelectorModal } from './components/SessionSelectorModal';
 import { TopBar } from './components/TopBar';
 import { ScannerProvider } from './context/ScannerContext';
@@ -27,10 +29,78 @@ function ScannerShell() {
     isEventsError,
     activeEvent,
     activeTab,
+    setActiveTab,
     operationalMode,
     isOnline,
     refetchEvents,
   } = useScanner();
+  const [guideCameraPreview, setGuideCameraPreview] = useState(false);
+  const cameraDemoNavigationRef = useRef(false);
+  const guideOpenerRef = useRef<() => void>(() => {});
+  const registerGuideOpener = useCallback((open: () => void) => {
+    guideOpenerRef.current = open;
+  }, []);
+  const openGuides = useCallback(() => guideOpenerRef.current(), []);
+  const openCameraDemo = useCallback(() => {
+    cameraDemoNavigationRef.current = false;
+    setGuideCameraPreview(true);
+    setActiveTab('scan');
+  }, [setActiveTab]);
+  const closeCameraDemo = useCallback(() => {
+    setGuideCameraPreview(false);
+    setActiveTab('settings');
+  }, [setActiveTab]);
+  const handleTabNavigate = useCallback((tab: typeof activeTab) => {
+    if (tab !== 'scan') {
+      cameraDemoNavigationRef.current = true;
+      setGuideCameraPreview(false);
+    }
+  }, []);
+  useEffect(() => {
+    if (!guideCameraPreview) return;
+
+    const cameraGuide = driver({
+      animate: false,
+      allowPageInteraction: false,
+      disableActiveInteraction: true,
+      focus: 'popover',
+      nextBtnText: 'Lanjut',
+      prevBtnText: 'Kembali',
+      doneBtnText: 'Selesai',
+      closeBtnLabel: 'Tutup panduan',
+      onDestroyed: () => {
+        if (cameraDemoNavigationRef.current) {
+          cameraDemoNavigationRef.current = false;
+          return;
+        }
+        closeCameraDemo();
+      },
+      steps: [
+        {
+          element: '[data-scanner-guide="camera-frame"]',
+          popover: {
+            title: 'Area pemindaian QR',
+            description:
+              'Arahkan QR ke dalam bingkai saat bertugas. Dalam demo ini kamera hanya menampilkan pratinjau; QR tidak dibaca.',
+          },
+        },
+        {
+          element: '[data-scanner-guide="scan-mode"]',
+          popover: {
+            title: 'Periksa mode sebelum bertugas',
+            description:
+              'Mode di sini menentukan apakah scan mencatat Gate Masuk, Gate Keluar, atau penukaran e-tiket. Demo tidak mengirim data tiket.',
+          },
+        },
+      ],
+    });
+    const frame = requestAnimationFrame(() => cameraGuide.drive());
+
+    return () => {
+      cancelAnimationFrame(frame);
+      cameraGuide.destroy();
+    };
+  }, [closeCameraDemo, guideCameraPreview]);
   const queryClient = useQueryClient();
   const refreshActiveQueries = useCallback(async () => {
     await queryClient.refetchQueries({ type: 'active' }, { throwOnError: true });
@@ -143,6 +213,7 @@ function ScannerShell() {
     >
       <TopBar />
       <OfflineBanner />
+      {user && <ScannerGuideChecklist userId={user.id} onReady={registerGuideOpener} />}
 
       <main ref={containerRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <div
@@ -166,16 +237,31 @@ function ScannerShell() {
         </div>
         {activeTab === 'home' && <DashboardPage />}
 
-        {activeTab === 'scan' && operationalMode === 'redemption' && <RedemptionPage />}
+        {guideCameraPreview && activeTab === 'scan' && (
+          <div
+            role="status"
+            className="border-b border-blue-200 bg-blue-50 px-4 py-2.5 text-xs text-blue-950"
+          >
+            Demo kamera aktif. Pemindaian dan input kode dinonaktifkan.
+          </div>
+        )}
 
-        {activeTab === 'scan' && operationalMode !== 'redemption' && <GateScanPage />}
+        {activeTab === 'scan' && operationalMode === 'redemption' && (
+          <RedemptionPage previewOnly={guideCameraPreview} />
+        )}
+
+        {activeTab === 'scan' && operationalMode !== 'redemption' && (
+          <GateScanPage previewOnly={guideCameraPreview} />
+        )}
 
         {activeTab === 'wristbands' && <WristbandListPage />}
 
-        {activeTab === 'settings' && <SettingsPage />}
+        {activeTab === 'settings' && (
+          <SettingsPage onOpenGuides={openGuides} onOpenCameraDemo={openCameraDemo} />
+        )}
       </main>
 
-      <BottomNav />
+      <BottomNav onNavigate={handleTabNavigate} />
       <SessionSelectorModal />
       <ModeSelectorModal />
     </div>

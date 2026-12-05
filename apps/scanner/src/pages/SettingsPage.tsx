@@ -1,11 +1,27 @@
-import { CalendarDays, Check, Download, LogOut, Smartphone, Volume2 } from 'lucide-react';
+import { useState } from 'react';
+import {
+  CalendarDays,
+  ChevronDown,
+  Download,
+  LogOut,
+  MapPin,
+  Smartphone,
+  Volume2,
+} from 'lucide-react';
 import { useScanner } from '../context/scannerStore';
 import { usePwaInstall } from '../hooks/usePwaInstall';
 import { signOutScanner } from '../lib/api';
+import { formatEventDateRange } from '../lib/formatEventDateRange';
 import { playScanError, playScanSuccess } from '../lib/feedback';
 import { MODE_OPTIONS } from '../lib/modes';
 
-export function SettingsPage() {
+interface SettingsPageProps {
+  onOpenGuides: () => void;
+  onOpenCameraDemo: () => void;
+}
+
+export function SettingsPage({ onOpenGuides, onOpenCameraDemo }: SettingsPageProps) {
+  const [showOtherEvents, setShowOtherEvents] = useState(false);
   const {
     user,
     isEventsLoading,
@@ -39,7 +55,10 @@ export function SettingsPage() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border-subtle bg-white p-4">
+      <section
+        data-scanner-guide="assigned-events"
+        className="rounded-2xl border border-border-subtle bg-white p-4"
+      >
         <div className="mb-3 flex items-center gap-2">
           <CalendarDays className="h-4 w-4 text-hectix-navy" />
           <h2 className="font-heading text-sm font-bold text-slate-900">
@@ -71,39 +90,89 @@ export function SettingsPage() {
           ) : events.length === 0 ? (
             <p className="text-xs text-slate-500">Belum ada acara yang ditugaskan.</p>
           ) : (
-            events.map((evt) => {
-              const selected = evt.id === activeEvent?.id;
-              return (
-                <button
-                  key={evt.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setActiveEventById(evt.id)}
-                  className={`flex w-full items-center justify-between rounded-xl border p-3 text-left transition ${
-                    selected
-                      ? 'border-hectix-blue bg-blue-50/70'
-                      : 'border-border-subtle bg-white hover:bg-slate-50'
-                  }`}
-                >
-                  <div>
-                    <p className="text-sm font-semibold text-slate-900">{evt.name}</p>
-                    {evt.venueName && (
-                      <p className="mt-0.5 text-xs text-slate-500">{evt.venueName}</p>
-                    )}
+            <>
+              {activeEvent && (
+                <div className="rounded-xl bg-hectix-navy p-4 text-white">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-white/70">
+                    Acara yang dipilih
+                  </p>
+                  <p className="mt-1 font-heading text-base font-bold">{activeEvent.name}</p>
+                  <div className="mt-3 space-y-1.5 text-xs text-white/90">
+                    <p className="flex items-start gap-2">
+                      <CalendarDays aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                      <span>
+                        {formatEventDateRange(activeEvent.startsAt, activeEvent.endsAt) ??
+                          'Tanggal acara belum tersedia'}
+                      </span>
+                    </p>
+                    <p className="flex items-start gap-2">
+                      <MapPin aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                      <span>
+                        {[activeEvent.venueName, activeEvent.city]
+                          .filter((value) => value?.trim())
+                          .join(' · ') || 'Lokasi belum dicantumkan'}
+                      </span>
+                    </p>
                   </div>
-                  {selected && (
-                    <div className="flex h-6 w-6 items-center justify-center rounded-full bg-hectix-blue text-white">
-                      <Check className="h-3.5 w-3.5" />
+                </div>
+              )}
+
+              {events.length > 1 && (
+                <div>
+                  <button
+                    type="button"
+                    aria-expanded={showOtherEvents}
+                    onClick={() => setShowOtherEvents((shown) => !shown)}
+                    className="flex min-h-11 w-full items-center justify-between rounded-xl border border-border-subtle px-3 text-xs font-semibold text-hectix-navy hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hectix-blue"
+                  >
+                    <span>{showOtherEvents ? 'Tutup daftar acara' : 'Ganti acara'}</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`h-4 w-4 transition-transform ${showOtherEvents ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+
+                  {showOtherEvents && (
+                    <div className="mt-2 space-y-2">
+                      {events
+                        .filter((evt) => evt.id !== activeEvent?.id)
+                        .map((evt) => (
+                          <button
+                            key={evt.id}
+                            type="button"
+                            onClick={() => {
+                              setActiveEventById(evt.id);
+                              setShowOtherEvents(false);
+                            }}
+                            className="w-full rounded-xl border border-border-subtle bg-white p-3 text-left transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hectix-blue"
+                          >
+                            <span className="block truncate text-sm font-semibold text-slate-900">
+                              {evt.name}
+                            </span>
+                            <span className="mt-1 block text-xs text-slate-600">
+                              {formatEventDateRange(evt.startsAt, evt.endsAt) ??
+                                'Tanggal acara belum tersedia'}
+                            </span>
+                            <span className="mt-0.5 block truncate text-xs text-slate-500">
+                              {[evt.venueName, evt.city]
+                                .filter((value) => value?.trim())
+                                .join(' · ') || 'Lokasi belum dicantumkan'}
+                            </span>
+                          </button>
+                        ))}
                     </div>
                   )}
-                </button>
-              );
-            })
+                </div>
+              )}
+            </>
           )}
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border-subtle bg-white p-4">
+      <section
+        data-scanner-guide="operation-mode"
+        className="rounded-2xl border border-border-subtle bg-white p-4"
+      >
         <h2 className="font-heading mb-3 text-sm font-bold text-slate-900">
           Mode Operasional
         </h2>
@@ -117,7 +186,7 @@ export function SettingsPage() {
         </button>
       </section>
 
-      <section className="rounded-2xl border border-border-subtle bg-white p-4">
+      <section data-scanner-guide="settings-feedback" className="rounded-2xl border border-border-subtle bg-white p-4">
         <h2 className="font-heading mb-1 text-sm font-bold text-slate-900">
           Uji Suara dan Getar
         </h2>
@@ -145,6 +214,32 @@ export function SettingsPage() {
       </section>
 
       <section className="rounded-2xl border border-border-subtle bg-white p-4">
+        <h2 className="font-heading text-sm font-bold text-slate-900">Panduan Scanner</h2>
+        <p className="mt-1 text-xs leading-relaxed text-slate-600">
+          Pelajari acara dan mode, ringkasan Beranda, daftar tiket, dan alur scan.
+        </p>
+        <button
+          type="button"
+          onClick={onOpenGuides}
+          className="mt-3 flex min-h-11 w-full items-center justify-center rounded-xl bg-hectix-navy px-4 text-xs font-semibold text-white transition hover:bg-hectix-navy/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hectix-blue"
+        >
+          Pilih panduan
+        </button>
+        <div className="mt-3 border-t border-border-subtle pt-3">
+          <button
+            type="button"
+            onClick={onOpenCameraDemo}
+            className="min-h-11 text-xs font-semibold text-hectix-navy underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hectix-blue"
+          >
+            Coba demo kamera
+          </button>
+          <p className="text-[11px] leading-relaxed text-slate-500">
+            Memerlukan izin kamera. QR tidak dipindai dan tiket tidak diproses.
+          </p>
+        </div>
+      </section>
+
+      <section data-scanner-guide="settings-install" className="rounded-2xl border border-border-subtle bg-white p-4">
         <div className="flex items-start gap-2.5">
           <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-hectix-navy" />
           <div className="min-w-0 flex-1">

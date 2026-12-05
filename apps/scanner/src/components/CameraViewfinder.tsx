@@ -5,6 +5,7 @@ import { useQrCamera } from '../hooks/useQrCamera';
 interface CameraViewfinderProps {
   guideText: string;
   paused?: boolean;
+  previewOnly?: boolean;
   accentColor?: 'navy' | 'green' | 'amber' | 'blue';
   onScan: (code: string) => void;
   onManualInput: () => void;
@@ -34,6 +35,7 @@ const LOCK_STROKE = {
 export function CameraViewfinder({
   guideText,
   paused = false,
+  previewOnly = false,
   accentColor = 'navy',
   onScan,
   onManualInput,
@@ -118,6 +120,7 @@ export function CameraViewfinder({
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <div
             ref={reticleRef}
+            data-scanner-guide="camera-frame"
             className="relative h-[min(15rem,72vw,40dvh)] w-[min(15rem,72vw,40dvh)] overflow-hidden rounded-2xl shadow-[0_0_0_9999px_rgba(2,6,23,0.58)]"
           >
             <span
@@ -170,14 +173,17 @@ export function CameraViewfinder({
 
       <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-3 bg-gradient-to-t from-slate-950/90 via-slate-950/50 to-transparent px-4 pb-5 pt-8">
         <p className="text-center text-xs font-medium text-slate-100">{guideText}</p>
-        <button
-          type="button"
-          onClick={onManualInput}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 text-xs font-semibold text-white backdrop-blur-xs transition hover:bg-white/20 active:scale-[0.98]"
-        >
-          <Keyboard className="h-4 w-4" />
-          Input Kode Manual
-        </button>
+        {!previewOnly && (
+          <button
+            type="button"
+            data-scanner-guide="manual-code"
+            onClick={onManualInput}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 text-xs font-semibold text-white backdrop-blur-xs transition hover:bg-white/20 active:scale-[0.98]"
+          >
+            <Keyboard className="h-4 w-4" />
+            Input Kode Manual
+          </button>
+        )}
       </div>
     </div>
   );

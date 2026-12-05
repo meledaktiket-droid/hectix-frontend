@@ -9,7 +9,7 @@ const NAV_ITEMS: { id: AppTab; label: string; icon: typeof Home }[] = [
   { id: 'settings', label: 'Opsi', icon: SlidersHorizontal },
 ];
 
-export function BottomNav() {
+export function BottomNav({ onNavigate }: { onNavigate?: (tab: AppTab) => void }) {
   const { activeTab, setActiveTab } = useScanner();
 
   return (
@@ -24,7 +24,11 @@ export function BottomNav() {
             <button
               key={id}
               type="button"
-              onClick={() => setActiveTab(id)}
+              data-scanner-guide={`tab-${id}`}
+              onClick={() => {
+                setActiveTab(id);
+                onNavigate?.(id);
+              }}
               aria-current={isActive ? 'page' : undefined}
               className={`flex min-h-14 flex-col items-center justify-center gap-1 py-1.5 text-[11px] font-medium transition ${
                 isActive
