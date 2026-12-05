@@ -51,6 +51,7 @@ export interface ScannerActivity {
   ticketReference?: string;
   oldTicketReference?: string;
   newTicketReference?: string;
+  ticketTypeNames?: string[];
   affectedCount?: number;
   createdAt: string;
 }

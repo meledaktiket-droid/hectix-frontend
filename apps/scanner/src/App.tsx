@@ -216,7 +216,10 @@ function ScannerShell() {
         <OfflineBanner />
         {user && <ScannerGuideChecklist userId={user.id} onReady={registerGuideOpener} />}
 
-        <main ref={containerRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <main
+          ref={containerRef}
+          className={`flex min-h-0 flex-1 flex-col overflow-y-auto ${activeTab === 'home' ? 'lg:overflow-hidden' : ''}`}
+        >
           <div
             role="status"
             aria-live="polite"

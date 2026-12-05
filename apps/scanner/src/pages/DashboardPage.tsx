@@ -38,6 +38,29 @@ const ACTIVITY_ACTION_ICON_COLOR: Record<string, string> = {
   REPLACE: 'text-slate-500',
 };
 
+const activityTimeFormatter = new Intl.DateTimeFormat('id-ID', {
+  timeZone: 'Asia/Jakarta',
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+});
+const activityDatePartFormatter = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Jakarta',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+function getJakartaDayNumber(date: Date): number {
+  const parts = activityDatePartFormatter.formatToParts(date);
+  const year = Number(parts.find((part) => part.type === 'year')?.value);
+  const month = Number(parts.find((part) => part.type === 'month')?.value);
+  const day = Number(parts.find((part) => part.type === 'day')?.value);
+  return Date.UTC(year, month - 1, day) / 86_400_000;
+}
+
 export function DashboardPage() {
   const {
     user,
@@ -86,13 +109,26 @@ export function DashboardPage() {
   }, [activeEvent?.id, isOnline, queryClient]);
 
   const summary = metricsQuery.data;
-  const activities = (activityQuery.data ?? []).slice(0, 5);
+  const activities = activityQuery.data ?? [];
+  const today = getJakartaDayNumber(new Date());
+  const activityGroups: { day: number; label: string; activities: typeof activities }[] = [];
+  for (const activity of activities) {
+    const day = getJakartaDayNumber(new Date(activity.createdAt));
+    const daysAgo = Math.max(0, today - day);
+    const label = daysAgo === 0 ? 'Hari ini' : daysAgo === 1 ? 'Kemarin' : `${daysAgo} hari yang lalu`;
+    let group = activityGroups[activityGroups.length - 1];
+    if (!group || group.day !== day) {
+      group = { day, label, activities: [] };
+      activityGroups.push(group);
+    }
+    group.activities.push(activity);
+  }
   const activeModeInfo =
     MODE_OPTIONS.find((m) => m.id === operationalMode) ?? MODE_OPTIONS[1];
   const ModeIcon = activeModeInfo.icon;
 
   return (
-    <div className="space-y-4 p-4 lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(20rem,1fr)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:gap-6 lg:space-y-0 lg:p-6">
+    <div className="space-y-4 p-4 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(20rem,1fr)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:overflow-hidden lg:space-y-0 lg:p-6">
       <div data-scanner-guide="dashboard-staff" className="flex items-center justify-between lg:col-span-2">
         <div>
           <p className="text-xs text-slate-500">Petugas Aktif</p>
@@ -249,9 +285,9 @@ export function DashboardPage() {
 
       <section
         data-scanner-guide="dashboard-activity"
-        className="rounded-2xl border border-border-subtle bg-white p-4 lg:col-start-2 lg:row-span-2 lg:row-start-2"
+        className="rounded-2xl border border-border-subtle bg-white p-3 lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:flex lg:min-h-0 lg:flex-col"
       >
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-2 flex items-center justify-between">
           <h3 className="font-heading text-sm font-bold text-slate-900">
             Aktivitas Terakhir
           </h3>
@@ -285,36 +321,61 @@ export function DashboardPage() {
             Belum ada aktivitas berhasil yang tercatat untuk acara ini.
           </p>
         ) : (
-          <div className="divide-y divide-slate-100">
-            {activities.map((activity) => {
-              const ActivityIcon = ACTIVITY_ACTION_ICON[activity.action] ?? QrCode;
-              const activityDetail = activity.affectedCount
-                ? `${activity.affectedCount} tiket ${activity.action === 'REDEEM' ? 'ditukar' : 'diaktifkan'}`
-                : activity.oldTicketReference || activity.newTicketReference
-                  ? `Tiket diganti: ${activity.oldTicketReference ?? 'tidak tersedia'} menjadi ${activity.newTicketReference ?? 'tidak tersedia'}`
-                  : activity.ticketReference
-                    ? `Kode tiket: ${activity.ticketReference}`
-                    : null;
-              return (
-                <div
-                  key={activity.id}
-                  className="py-2.5 first:pt-0 last:pb-0"
-                >
-                  <div className="flex min-w-0 items-center gap-2">
-                    <ActivityIcon
-                      aria-hidden="true"
-                      className={`h-4 w-4 shrink-0 ${ACTIVITY_ACTION_ICON_COLOR[activity.action] ?? 'text-slate-500'}`}
-                    />
-                    <p className="truncate text-sm font-semibold text-slate-900">{ACTIVITY_ACTION_LABEL[activity.action] ?? 'Aktivitas scanner'}</p>
-                  </div>
-                  <p className="mt-0.5 truncate text-xs text-slate-500">
-                    {activity.actorName}{activity.sessionName ? ` / ${cleanTicketName(activity.sessionName)}` : ''} / {new Date(activity.createdAt).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })}
-                  </p>
-                  {activityDetail && <p className="mt-0.5 truncate text-xs font-medium text-slate-600">{activityDetail}</p>}
-                  <p className="mt-0.5 truncate text-xs text-slate-600">{activity.message}</p>
+          <div
+            role="region"
+            aria-label="Daftar aktivitas terbaru"
+            tabIndex={0}
+            className="space-y-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hectix-blue lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain"
+          >
+            {activityGroups.map((group) => (
+              <div key={group.day}>
+                <h4 className="pb-1 text-[11px] font-semibold text-slate-500">
+                  {group.label}
+                </h4>
+                <div className="divide-y divide-slate-100">
+                  {group.activities.map((activity) => {
+                    const ActivityIcon = ACTIVITY_ACTION_ICON[activity.action] ?? QrCode;
+                    const activityDetail = activity.affectedCount
+                      ? `${activity.affectedCount} tiket ${activity.action === 'REDEEM' ? 'ditukar' : 'diaktifkan'}`
+                      : activity.oldTicketReference || activity.newTicketReference
+                        ? `Tiket diganti: ${activity.oldTicketReference ?? 'tidak tersedia'} menjadi ${activity.newTicketReference ?? 'tidak tersedia'}`
+                        : activity.ticketReference
+                          ? `Kode tiket: ${activity.ticketReference}`
+                          : null;
+                    return (
+                      <div
+                        key={activity.id}
+                        className="py-2 first:pt-0 last:pb-0"
+                      >
+                        <div className="flex min-w-0 items-center gap-2">
+                          <ActivityIcon
+                            aria-hidden="true"
+                            className={`h-3.5 w-3.5 shrink-0 ${ACTIVITY_ACTION_ICON_COLOR[activity.action] ?? 'text-slate-500'}`}
+                          />
+                          <p className="truncate text-xs font-semibold text-slate-900">
+                            {ACTIVITY_ACTION_LABEL[activity.action] ?? 'Aktivitas scanner'}
+                          </p>
+                        </div>
+                        <div className="mt-0.5 flex min-w-0 items-center justify-between gap-2">
+                          <p className="truncate text-[11px] text-slate-500">
+                            {activity.actorName}
+                            {activity.sessionName && ` · ${cleanTicketName(activity.sessionName)}`}
+                          </p>
+                          <time dateTime={activity.createdAt} className="shrink-0 whitespace-nowrap text-[11px] tabular-nums text-slate-500">
+                            {activityTimeFormatter.format(new Date(activity.createdAt))}
+                          </time>
+                        </div>
+                        <p className="mt-0.5 break-words text-[11px] leading-snug text-slate-600">
+                          <span className="font-medium">Jenis:</span>{' '}
+                          {activity.ticketTypeNames?.length ? activity.ticketTypeNames.join(', ') : '-'}
+                          {activityDetail && <span className="text-slate-500"> · {activityDetail}</span>}
+                        </p>
+                      </div>
+                    );
+                  })}
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         )}
       </section>
