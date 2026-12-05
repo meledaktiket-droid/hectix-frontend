@@ -27,11 +27,11 @@ export function SessionSelectorModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 backdrop-blur-[1px] lg:items-center"
       onClick={closeSessionModal}
     >
       <div
-        className="w-full rounded-t-3xl bg-white p-5 pb-8 shadow-xl md:max-w-lg"
+        className="w-full rounded-t-3xl bg-white p-5 pb-8 shadow-xl md:max-w-lg lg:max-w-xl lg:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">

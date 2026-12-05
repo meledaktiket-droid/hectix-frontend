@@ -37,10 +37,12 @@ export function SettingsPage({ onOpenGuides, onOpenCameraDemo }: SettingsPagePro
   const currentMode = MODE_OPTIONS.find((mode) => mode.id === operationalMode);
 
   return (
-    <div className="space-y-4 p-4">
-      <h1 className="font-heading text-lg font-bold text-slate-900">Opsi</h1>
+    <div className="space-y-4 p-4 lg:space-y-0 lg:p-6">
+      <h1 className="font-heading text-lg font-bold text-slate-900 lg:text-2xl">Opsi</h1>
 
-      <section className="rounded-2xl border border-border-subtle bg-white p-4">
+      <div className="flex flex-col gap-4 lg:mt-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5">
+      <div className="contents lg:flex lg:flex-col lg:gap-5">
+      <section className="order-1 rounded-2xl border border-border-subtle bg-white p-4">
         <h2 className="text-xs font-medium text-slate-500">Akun Petugas</h2>
         <div className="mt-2 flex items-center justify-between">
           <div>
@@ -57,7 +59,7 @@ export function SettingsPage({ onOpenGuides, onOpenCameraDemo }: SettingsPagePro
 
       <section
         data-scanner-guide="assigned-events"
-        className="rounded-2xl border border-border-subtle bg-white p-4"
+        className="order-2 rounded-2xl border border-border-subtle bg-white p-4"
       >
         <div className="mb-3 flex items-center gap-2">
           <CalendarDays className="h-4 w-4 text-hectix-navy" />
@@ -171,7 +173,7 @@ export function SettingsPage({ onOpenGuides, onOpenCameraDemo }: SettingsPagePro
 
       <section
         data-scanner-guide="operation-mode"
-        className="rounded-2xl border border-border-subtle bg-white p-4"
+        className="order-3 rounded-2xl border border-border-subtle bg-white p-4"
       >
         <h2 className="font-heading mb-3 text-sm font-bold text-slate-900">
           Mode Operasional
@@ -186,7 +188,9 @@ export function SettingsPage({ onOpenGuides, onOpenCameraDemo }: SettingsPagePro
         </button>
       </section>
 
-      <section data-scanner-guide="settings-feedback" className="rounded-2xl border border-border-subtle bg-white p-4">
+      </div>
+      <div className="contents lg:flex lg:flex-col lg:gap-5">
+      <section data-scanner-guide="settings-feedback" className="order-4 rounded-2xl border border-border-subtle bg-white p-4">
         <h2 className="font-heading mb-1 text-sm font-bold text-slate-900">
           Uji Suara dan Getar
         </h2>
@@ -213,7 +217,7 @@ export function SettingsPage({ onOpenGuides, onOpenCameraDemo }: SettingsPagePro
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border-subtle bg-white p-4">
+      <section className="order-5 rounded-2xl border border-border-subtle bg-white p-4">
         <h2 className="font-heading text-sm font-bold text-slate-900">Panduan Scanner</h2>
         <p className="mt-1 text-xs leading-relaxed text-slate-600">
           Pelajari acara dan mode, ringkasan Beranda, daftar tiket, dan alur scan.
@@ -239,7 +243,7 @@ export function SettingsPage({ onOpenGuides, onOpenCameraDemo }: SettingsPagePro
         </div>
       </section>
 
-      <section data-scanner-guide="settings-install" className="rounded-2xl border border-border-subtle bg-white p-4">
+      <section data-scanner-guide="settings-install" className="order-6 rounded-2xl border border-border-subtle bg-white p-4">
         <div className="flex items-start gap-2.5">
           <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-hectix-navy" />
           <div className="min-w-0 flex-1">
@@ -274,10 +278,12 @@ export function SettingsPage({ onOpenGuides, onOpenCameraDemo }: SettingsPagePro
         </div>
       </section>
 
+      </div>
+      </div>
       <button
         type="button"
         onClick={signOutScanner}
-        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-white text-xs font-semibold text-status-danger hover:bg-status-danger-bg"
+        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-white text-xs font-semibold text-status-danger hover:bg-status-danger-bg lg:mt-5"
       >
         <LogOut className="h-4 w-4" />
         Keluar Akun Petugas

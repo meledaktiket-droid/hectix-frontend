@@ -129,13 +129,13 @@ function ScannerShell() {
 
   if (isAuthLoading) {
     return (
-      <div className="mx-auto flex min-h-dvh w-full flex-col items-center justify-center bg-slate-50 p-6 md:max-w-lg md:border-x md:border-border-subtle">
+      <div className="mx-auto flex min-h-dvh w-full flex-col items-center justify-center bg-slate-50 p-6 md:max-w-lg md:border-x md:border-border-subtle lg:mx-0 lg:max-w-none lg:border-0">
         <img
           src="/logo-dark.png"
           alt="Hectix"
-          className="h-12 w-12 animate-pulse rounded-xl object-contain"
+          className="h-12 w-12 animate-pulse rounded-xl object-contain lg:h-14 lg:w-14"
         />
-        <p className="mt-3 text-xs font-medium text-slate-500">
+        <p className="mt-3 text-xs font-medium text-slate-500 lg:text-sm">
           Memeriksa sesi petugas...
         </p>
       </div>
@@ -148,7 +148,7 @@ function ScannerShell() {
 
   if (isEventsError && !activeEvent) {
     return (
-      <div className="mx-auto flex min-h-dvh w-full flex-col bg-slate-50 md:max-w-lg md:border-x md:border-border-subtle">
+      <div className="mx-auto flex min-h-dvh w-full flex-col bg-slate-50 md:max-w-lg md:border-x md:border-border-subtle lg:mx-0 lg:max-w-none lg:border-0">
         <main className="flex flex-1 flex-col items-center justify-center p-6 text-center">
           <h1 className="font-heading text-lg font-bold text-slate-900">
             Acara Gagal Dimuat
@@ -170,7 +170,7 @@ function ScannerShell() {
 
   if (!isEventsLoading && !isEventsError && !activeEvent) {
     return (
-      <div className="mx-auto flex min-h-dvh w-full flex-col bg-slate-50 md:max-w-lg md:border-x md:border-border-subtle">
+      <div className="mx-auto flex min-h-dvh w-full flex-col bg-slate-50 md:max-w-lg md:border-x md:border-border-subtle lg:mx-0 lg:max-w-none lg:border-0">
         <main className="flex flex-1 flex-col items-center justify-center p-6 text-center">
           <img
             src="/logo-dark.png"
@@ -208,58 +208,60 @@ function ScannerShell() {
 
   return (
     <div
-      className="mx-auto flex h-dvh w-full flex-col bg-slate-50 text-slate-900 md:max-w-lg md:border-x md:border-border-subtle"
+      className="mx-auto flex h-dvh w-full flex-col bg-slate-50 text-slate-900 md:max-w-lg md:border-x md:border-border-subtle lg:mx-0 lg:grid lg:max-w-none lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:border-0"
       onPointerDown={unlockAudio}
     >
       <TopBar />
-      <OfflineBanner />
-      {user && <ScannerGuideChecklist userId={user.id} onReady={registerGuideOpener} />}
+      <div className="flex min-h-0 flex-1 flex-col lg:col-start-2 lg:row-start-2">
+        <OfflineBanner />
+        {user && <ScannerGuideChecklist userId={user.id} onReady={registerGuideOpener} />}
 
-      <main ref={containerRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-        <div
-          role="status"
-          aria-live="polite"
-          aria-hidden={pullIndicatorHeight === 0}
-          className="flex shrink-0 items-center justify-center gap-2 overflow-hidden text-xs font-medium text-slate-500 transition-[height] duration-150"
-          style={{ height: pullIndicatorHeight }}
-        >
-          {status === 'refreshing' ? (
-            <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-          ) : status === 'pulling' || status === 'ready' ? (
-            <ArrowDown
-              className={`h-3.5 w-3.5 transition-transform ${status === 'ready' ? 'rotate-180' : ''}`}
-              aria-hidden="true"
-            />
-          ) : hasPullMessage ? (
-            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-          ) : null}
-          {pullMessage}
-        </div>
-        {activeTab === 'home' && <DashboardPage />}
-
-        {guideCameraPreview && activeTab === 'scan' && (
+        <main ref={containerRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           <div
             role="status"
-            className="border-b border-blue-200 bg-blue-50 px-4 py-2.5 text-xs text-blue-950"
+            aria-live="polite"
+            aria-hidden={pullIndicatorHeight === 0}
+            className="flex shrink-0 items-center justify-center gap-2 overflow-hidden text-xs font-medium text-slate-500 transition-[height] duration-150 lg:hidden"
+            style={{ height: pullIndicatorHeight }}
           >
-            Demo kamera aktif. Pemindaian dan input kode dinonaktifkan.
+            {status === 'refreshing' ? (
+              <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            ) : status === 'pulling' || status === 'ready' ? (
+              <ArrowDown
+                className={`h-3.5 w-3.5 transition-transform ${status === 'ready' ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+            ) : hasPullMessage ? (
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : null}
+            {pullMessage}
           </div>
-        )}
+          {activeTab === 'home' && <DashboardPage />}
 
-        {activeTab === 'scan' && operationalMode === 'redemption' && (
-          <RedemptionPage previewOnly={guideCameraPreview} />
-        )}
+          {guideCameraPreview && activeTab === 'scan' && (
+            <div
+              role="status"
+              className="border-b border-blue-200 bg-blue-50 px-4 py-2.5 text-xs text-blue-950"
+            >
+              Demo kamera aktif. Pemindaian dan input kode dinonaktifkan.
+            </div>
+          )}
 
-        {activeTab === 'scan' && operationalMode !== 'redemption' && (
-          <GateScanPage previewOnly={guideCameraPreview} />
-        )}
+          {activeTab === 'scan' && operationalMode === 'redemption' && (
+            <RedemptionPage previewOnly={guideCameraPreview} />
+          )}
 
-        {activeTab === 'wristbands' && <WristbandListPage />}
+          {activeTab === 'scan' && operationalMode !== 'redemption' && (
+            <GateScanPage previewOnly={guideCameraPreview} />
+          )}
 
-        {activeTab === 'settings' && (
-          <SettingsPage onOpenGuides={openGuides} onOpenCameraDemo={openCameraDemo} />
-        )}
-      </main>
+          {activeTab === 'wristbands' && <WristbandListPage />}
+
+          {activeTab === 'settings' && (
+            <SettingsPage onOpenGuides={openGuides} onOpenCameraDemo={openCameraDemo} />
+          )}
+        </main>
+      </div>
 
       <BottomNav onNavigate={handleTabNavigate} />
       <SessionSelectorModal />

@@ -102,7 +102,7 @@ export function WristbandDetailSheet({
   return (
     <div
       role="presentation"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 backdrop-blur-[1px] lg:items-center"
       onClick={onClose}
     >
       <div
@@ -111,7 +111,7 @@ export function WristbandDetailSheet({
         aria-modal="true"
         aria-labelledby="physical-ticket-detail-title"
         tabIndex={-1}
-        className="max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-xl md:max-w-lg"
+        className="max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-xl md:max-w-lg lg:max-w-2xl lg:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-start justify-between gap-3">

@@ -75,7 +75,7 @@ export function WristbandListPage() {
   return (
     <div data-scanner-guide="ticket-list" className="flex flex-1 flex-col bg-slate-50">
       {/* Header + Tabs + Search */}
-      <div className="space-y-3 border-b border-border-subtle bg-white p-4">
+      <div className="space-y-3 border-b border-border-subtle bg-white p-4 lg:px-6 lg:py-5">
         <div className="flex items-center justify-between gap-2">
           <div>
             <h2 className="font-heading text-base font-bold text-slate-900">
@@ -188,7 +188,7 @@ export function WristbandListPage() {
       </div>
 
       {/* Content */}
-      <div className="flex-1 space-y-2.5 p-4">
+      <div className="flex-1 space-y-2.5 p-4 lg:p-6">
         {listTab === 'eticket' ? (
           eticketQuery.isPending ? (
             <div role="status" aria-live="polite" aria-busy="true" className="rounded-2xl border border-border-subtle bg-white p-6 text-center text-sm text-slate-500">
@@ -214,7 +214,8 @@ export function WristbandListPage() {
               </p>
             </div>
           ) : (
-            etickets.map((et) => (
+            <>
+            {etickets.map((et) => (
               <button
                 key={et.orderItemId}
                 type="button"
@@ -222,7 +223,7 @@ export function WristbandListPage() {
                   setRedeemError(null);
                   setSelectedEticket(et);
                 }}
-                className="flex w-full items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-white p-3.5 text-left transition hover:bg-slate-50 active:scale-[0.99]"
+                    className="flex w-full items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-white p-3.5 text-left transition hover:bg-slate-50 active:scale-[0.99] xl:hidden"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
@@ -255,7 +256,53 @@ export function WristbandListPage() {
                 </div>
                 <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
               </button>
-            ))
+            ))}
+            <div className="hidden overflow-x-auto rounded-xl border border-border-subtle bg-white xl:block">
+              <table className="w-full min-w-[960px] table-fixed text-left text-sm">
+                <colgroup>
+                  <col className="w-[18%]" />
+                  <col className="w-[16%]" />
+                  <col className="w-[22%]" />
+                  <col className="w-[16%]" />
+                  <col className="w-[20%]" />
+                  <col className="w-[8%]" />
+                </colgroup>
+                <thead className="bg-slate-100 text-xs font-semibold text-slate-600">
+                  <tr>
+                    <th scope="col" className="px-4 py-3">Kode tiket</th>
+                    <th scope="col" className="px-4 py-3">Pemegang</th>
+                    <th scope="col" className="px-4 py-3">Jenis / invoice</th>
+                    <th scope="col" className="px-4 py-3">Status</th>
+                    <th scope="col" className="px-4 py-3">Scanner</th>
+                    <th scope="col" className="px-2 py-3 text-center">Detail</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {etickets.map((et) => (
+                    <tr key={et.orderItemId} className="hover:bg-slate-50">
+                      <td className="truncate px-4 py-3 font-mono font-semibold text-hectix-navy">{et.barcode || et.orderRef}</td>
+                      <td className="truncate px-4 py-3">{et.customerName}</td>
+                      <td className="truncate px-4 py-3 text-slate-600">{cleanTicketName(et.ticketTypeName)} · {et.orderRef}</td>
+                      <td className="truncate px-4 py-3">{et.redeemedQty === 0 ? `Belum ditukar (0/${et.boughtQty})` : `${et.redeemedQty}/${et.boughtQty} ditukar`}</td>
+                        <td className="truncate px-4 py-3 text-slate-600">{et.scannerName || '-'}</td>
+                      <td className="px-2 py-3 text-center">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRedeemError(null);
+                            setSelectedEticket(et);
+                          }}
+                          className="font-semibold text-hectix-blue hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hectix-blue"
+                        >
+                          Buka
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            </>
           )
         ) : listQuery.isPending ? (
           <div role="status" aria-live="polite" aria-busy="true" className="rounded-2xl border border-border-subtle bg-white p-6 text-center text-sm text-slate-500">
@@ -281,14 +328,15 @@ export function WristbandListPage() {
             </p>
           </div>
         ) : (
-          wristbands.map((wb) => {
+          <>
+          {wristbands.map((wb) => {
             const badge = WRISTBAND_STATUS_STYLE[wb.status];
             return (
               <button
                 key={wb.id}
                 type="button"
                 onClick={() => setSelectedWristband(wb)}
-                className="flex w-full items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-white p-3.5 text-left transition hover:bg-slate-50 active:scale-[0.99]"
+                className="flex w-full items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-white p-3.5 text-left transition hover:bg-slate-50 active:scale-[0.99] xl:hidden"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
@@ -314,7 +362,50 @@ export function WristbandListPage() {
                 <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
               </button>
             );
-          })
+          })}
+          <div className="hidden overflow-x-auto rounded-xl border border-border-subtle bg-white xl:block">
+            <table className="w-full min-w-[960px] table-fixed text-left text-sm">
+              <colgroup>
+                <col className="w-[18%]" />
+                <col className="w-[16%]" />
+                <col className="w-[22%]" />
+                <col className="w-[16%]" />
+                <col className="w-[20%]" />
+                <col className="w-[8%]" />
+              </colgroup>
+              <thead className="bg-slate-100 text-xs font-semibold text-slate-600">
+                <tr>
+                  <th scope="col" className="px-4 py-3">Kode tiket</th>
+                  <th scope="col" className="px-4 py-3">Pemegang</th>
+                  <th scope="col" className="px-4 py-3">Jenis / invoice</th>
+                  <th scope="col" className="px-4 py-3">Status</th>
+                  <th scope="col" className="px-4 py-3">Scanner</th>
+                  <th scope="col" className="px-2 py-3 text-center">Detail</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {wristbands.map((wb) => (
+                  <tr key={wb.id} className="hover:bg-slate-50">
+                    <td className="truncate px-4 py-3 font-mono font-semibold text-hectix-navy">{wb.code}</td>
+                    <td className="truncate px-4 py-3">{wb.holderName}</td>
+                    <td className="truncate px-4 py-3 text-slate-600">{wb.tierName} · {wb.orderRef}</td>
+                    <td className="truncate px-4 py-3">{WRISTBAND_STATUS_STYLE[wb.status].label}</td>
+                    <td className="truncate px-4 py-3 text-slate-600">{wb.scannerName || '-'}</td>
+                    <td className="px-2 py-3 text-center">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedWristband(wb)}
+                        className="font-semibold text-hectix-blue hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hectix-blue"
+                      >
+                        Buka
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          </>
         )}
         {listTab === 'eticket' && eticketQuery.hasNextPage && (
           <button
@@ -353,11 +444,11 @@ export function WristbandListPage() {
       {/* E-Ticket Detail Sheet */}
       {selectedEticket && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 backdrop-blur-[1px] lg:items-center"
           onClick={() => setSelectedEticket(null)}
         >
           <div
-            className="w-full rounded-t-3xl bg-white p-5 pb-8 shadow-xl md:max-w-lg"
+            className="w-full rounded-t-3xl bg-white p-5 pb-8 shadow-xl md:max-w-lg lg:max-w-2xl lg:rounded-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-start justify-between gap-3">

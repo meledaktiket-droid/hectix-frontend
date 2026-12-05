@@ -31,11 +31,11 @@ export function ManualCodeModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/60 backdrop-blur-[1px] lg:items-center"
       onClick={onClose}
     >
       <div
-        className="w-full rounded-t-3xl bg-white p-5 pb-8 shadow-xl md:max-w-lg"
+        className="w-full rounded-t-3xl bg-white p-5 pb-8 shadow-xl md:max-w-lg lg:max-w-xl lg:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">

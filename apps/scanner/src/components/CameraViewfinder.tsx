@@ -121,7 +121,7 @@ export function CameraViewfinder({
           <div
             ref={reticleRef}
             data-scanner-guide="camera-frame"
-            className="relative h-[min(15rem,72vw,40dvh)] w-[min(15rem,72vw,40dvh)] overflow-hidden rounded-2xl shadow-[0_0_0_9999px_rgba(2,6,23,0.58)]"
+            className="relative h-[min(15rem,72vw,40dvh)] w-[min(15rem,72vw,40dvh)] overflow-hidden rounded-2xl shadow-[0_0_0_9999px_rgba(2,6,23,0.58)] lg:h-[min(24rem,52vw,58dvh)] lg:w-[min(24rem,52vw,58dvh)]"
           >
             <span
               className={`absolute left-0 top-0 h-8 w-8 rounded-tl-2xl border-l-4 border-t-4 ${cornerClass}`}

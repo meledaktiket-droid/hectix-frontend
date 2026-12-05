@@ -44,7 +44,7 @@ export function ScanResultOverlay({ result, onDismiss }: ScanResultOverlayProps)
 
   return (
     <div
-      className={`fixed inset-0 z-50 mx-auto flex w-full flex-col items-center justify-center p-6 text-center text-white md:max-w-lg ${bgClass}`}
+      className={`fixed inset-0 z-50 mx-auto flex w-full flex-col items-center justify-center p-6 text-center text-white md:max-w-lg lg:left-[240px] lg:right-0 lg:mx-0 lg:w-auto lg:max-w-none ${bgClass}`}
     >
       <div className="flex h-24 w-24 items-center justify-center rounded-full bg-white/20">
         <Icon className="h-14 w-14 text-white" />

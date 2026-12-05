@@ -22,8 +22,8 @@ export function LoginPage({ redirectTo = '/' }: LoginPageProps) {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full flex-col justify-between bg-slate-50 p-6 md:max-w-lg md:border-x md:border-border-subtle">
-      <div className="pt-8">
+    <div className="mx-auto flex min-h-dvh w-full flex-col justify-between bg-slate-50 p-6 md:max-w-lg md:border-x md:border-border-subtle lg:mx-0 lg:max-w-none lg:items-center lg:justify-center lg:gap-10 lg:border-0">
+      <div className="pt-8 lg:w-full lg:max-w-md lg:pt-0">
         <div className="flex items-center gap-3">
           <img
             src="/logo-dark.png"
@@ -39,7 +39,7 @@ export function LoginPage({ redirectTo = '/' }: LoginPageProps) {
         </div>
       </div>
 
-      <div className="my-auto rounded-3xl border border-border-subtle bg-white p-6 shadow-xs">
+      <div className="my-auto rounded-3xl border border-border-subtle bg-white p-6 shadow-xs lg:my-0 lg:w-full lg:max-w-md">
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-hectix-navy">
           <QrCode className="h-6 w-6" />
         </div>
@@ -76,7 +76,7 @@ export function LoginPage({ redirectTo = '/' }: LoginPageProps) {
         </div>
       </div>
 
-      <div className="flex items-center justify-center gap-1.5 pb-2 text-[11px] text-slate-400">
+      <div className="flex items-center justify-center gap-1.5 pb-2 text-[11px] text-slate-400 lg:w-full lg:max-w-md lg:pb-0">
         <ShieldCheck className="h-3.5 w-3.5" />
         <span>Koneksi terenkripsi &amp; verifikasi peran otomatis</span>
       </div>

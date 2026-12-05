@@ -92,8 +92,8 @@ export function DashboardPage() {
   const ModeIcon = activeModeInfo.icon;
 
   return (
-    <div className="space-y-4 p-4">
-      <div data-scanner-guide="dashboard-staff" className="flex items-center justify-between">
+    <div className="space-y-4 p-4 lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(20rem,1fr)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:gap-6 lg:space-y-0 lg:p-6">
+      <div data-scanner-guide="dashboard-staff" className="flex items-center justify-between lg:col-span-2">
         <div>
           <p className="text-xs text-slate-500">Petugas Aktif</p>
           <p className="font-heading text-sm font-bold text-slate-900">
@@ -106,7 +106,7 @@ export function DashboardPage() {
         </span>
       </div>
 
-      <section data-scanner-guide="dashboard-actions" className="rounded-2xl border border-border-subtle bg-white p-4 shadow-xs">
+      <section data-scanner-guide="dashboard-actions" className="rounded-2xl border border-border-subtle bg-white p-4 shadow-xs lg:col-start-1 lg:row-start-2">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <div
@@ -163,7 +163,7 @@ export function DashboardPage() {
         </div>
       </section>
 
-      <section data-scanner-guide="dashboard-summary">
+      <section data-scanner-guide="dashboard-summary" className="lg:col-start-1 lg:row-start-3">
         <div className="mb-2 flex items-center justify-between">
           <h3 className="font-heading text-xs font-bold uppercase tracking-wider text-slate-500">
             Ringkasan Langsung
@@ -249,7 +249,7 @@ export function DashboardPage() {
 
       <section
         data-scanner-guide="dashboard-activity"
-        className="rounded-2xl border border-border-subtle bg-white p-4"
+        className="rounded-2xl border border-border-subtle bg-white p-4 lg:col-start-2 lg:row-span-2 lg:row-start-2"
       >
         <div className="mb-3 flex items-center justify-between">
           <h3 className="font-heading text-sm font-bold text-slate-900">
